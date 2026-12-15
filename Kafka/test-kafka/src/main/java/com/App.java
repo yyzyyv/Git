@@ -20,7 +20,7 @@ import java.util.concurrent.ExecutionException;
 @SpringBootApplication
 public class App {
 
-    // ==================== 注入配置 ====================
+    // =================== 注入配置 ====================
     @Value("${kafka.security-protocol}")
     private String securityProtocol;
 
