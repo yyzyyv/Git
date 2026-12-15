@@ -141,5 +141,4 @@ public class App {
         props.put("ssl.enabled.protocols", enableProtocols);
         return props;
     }
-
 }
