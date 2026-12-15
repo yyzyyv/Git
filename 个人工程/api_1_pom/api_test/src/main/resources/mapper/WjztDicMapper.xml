@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bmsoft.analysis.wjztdic.mapper.WjztDicMapper">
+
+  <resultMap id="TimeTargetResultMap" type="com.bmsoft.analysis.wjztdic.model.TimeTargetDTO">
+
+    <result column="code_name" property="label" jdbcType="VARCHAR"/>
+    <result column="code_no" property="value" jdbcType="VARCHAR"/>
+  </resultMap>
+
+  <resultMap id="DicResultMap" type="com.bmsoft.analysis.wjztdic.model.DicDTO">
+
+    <result column="code_name" property="dicName" jdbcType="VARCHAR"/>
+    <result column="code_no" property="dicCode" jdbcType="VARCHAR"/>
+  </resultMap>
+
+  <resultMap id="ResultMap" type="com.bmsoft.analysis.wjztdic.model.ProvinceDTO">
+
+    <result column="ORG_LEV2_CODE" property="provinceCode" jdbcType="VARCHAR"/>
+    <result column="ORG_LEV2_NAME" property="provinceName" jdbcType="VARCHAR"/>
+    <result column="ORG_LEV3_CODE" property="cityCode" jdbcType="VARCHAR"/>
+    <result column="ORG_LEV3_NAME" property="cityName" jdbcType="VARCHAR"/>
+    <result column="ORG_LEV4_CODE" property="regionCode" jdbcType="VARCHAR"/>
+    <result column="ORG_LEV4_NAME" property="regionName" jdbcType="VARCHAR"/>
+  </resultMap>
+
+  <select id="getProvinceList" resultMap="ResultMap">
+    select DISTINCT ORG_LEV2_NAME ,ORG_LEV2_CODE
+    from DIM_ORGNAZITION_QG
+    where ORG_LEV_CODE!='1'
+  </select>
+  <select id="getCityList" resultMap="ResultMap">
+    select DISTINCT ORG_LEV2_NAME ,ORG_LEV2_CODE,ORG_LEV3_NAME ,ORG_LEV3_CODE
+    from DIM_ORGNAZITION_QG
+    where ORG_LEV_CODE!='1'
+  </select>
+  <select id="getRegionList" resultMap="ResultMap">
+    select DISTINCT ORG_LEV2_NAME ,ORG_LEV2_CODE,ORG_LEV3_NAME,ORG_LEV3_CODE,ORG_LEV4_CODE,ORG_LEV4_NAME
+    from DIM_ORGNAZITION_QG
+    where ORG_LEV_CODE!='1'
+  </select>
+
+
+  <select id="getTimeTarget" resultMap="TimeTargetResultMap">
+
+    select  code_name ,code_no from bsf_bm_ztfx_code where code_parent_code='9'
+  </select>
+
+  <select id="getDic" resultMap="DicResultMap">
+
+    select  code_name ,code_no from bsf_bm_ztfx_code where code_parent_code=#{0}
+  </select>
+
+  <select id="getOneDic" resultMap="DicResultMap">
+
+    select  code_name ,code_no from bsf_bm_ztfx_code where code_parent_code=#{0} and code_name=#{1}
+  </select>
+
+
+</mapper>

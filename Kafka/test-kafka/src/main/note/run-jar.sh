@@ -1,0 +1,1 @@
+java -jar test-kafka-1.0.0.jar --spring.config.location=file:application-1.yml

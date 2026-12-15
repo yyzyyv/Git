@@ -1,0 +1,553 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="coreBusinessMapper">
+
+	<!--表名 -->
+	<sql id="tableName">
+		core_business
+	</sql>
+	
+	<!-- 字段 -->
+	<sql id="Field">
+			id,
+			name,
+			logo,
+			qrcode_pay,
+			city_id,
+			city_name,
+			region_id,
+			region_name,
+			address,
+			site,
+			lon,
+			lat,
+			tel,
+			description,
+			clerk_name,
+			clerk_mobile,
+			status,
+			add_time,
+			update_time,
+			is_delete,
+			community_id,
+			community_name,
+			business_type,
+			receive_order_tel,
+			work_time,
+			home_service,
+			trading_system,
+			is_bind_user,
+			bind_user_id,
+			bind_user_time,
+			shop_balance,
+			shop_amount,
+			balance_update_time,
+			withdraw_amount,
+			shop_type_code,
+			detail_info,
+			sort,
+			order_amount,
+			platform_amount,
+			province_id,
+			province_name,
+			agent_code,
+			agent_parent_code,
+			due_time,
+			shop_qrcode,
+			categoryId,
+			max_vip_cards,
+			qq_lat,
+			qq_lon,
+			is_promote,
+			recharge_amount,
+			service_fee,
+			service_add,
+			no_service_fee_limit,
+			shop_weapp_qrcode,
+			template_type,
+			shop_pay_qrcode,
+			trade_id,
+			templet_id,
+			templet_color,
+			apply_channel_price,
+			standby_id,
+			app_id,
+			secretKey,
+			leader_name,
+			package_id,
+			cooperation_status
+	</sql>
+	
+	<!-- 字段值 -->
+	<sql id="FieldValue">
+			#{id}
+			,
+			#{name}
+			,
+			#{logo}
+			,
+			#{qrcode_pay}
+			,
+			#{city_id}
+			,
+			#{city_name}
+			,
+			#{region_id}
+			,
+			#{region_name}
+			,
+			#{address}
+			,
+			#{site}
+			,
+			#{lon}
+			,
+			#{lat}
+			,
+			#{tel}
+			,
+			#{description}
+			,
+			#{clerk_name}
+			,
+			#{clerk_mobile}
+			,
+			#{status}
+			,
+		now()
+			,
+			#{update_time}
+			,
+			#{is_delete}
+			,
+			#{community_id}
+			,
+			#{community_name}
+			,
+			#{business_type}
+			,
+			#{receive_order_tel}
+			,
+			#{work_time}
+			,
+			#{home_service}
+			,
+			#{trading_system}
+			,
+			#{is_bind_user}
+			,
+			#{bind_user_id}
+			,
+			#{bind_user_time}
+			,
+			#{shop_balance}
+			,
+			#{shop_amount}
+			,
+			#{balance_update_time}
+			,
+			#{withdraw_amount}
+			,
+			#{shop_type_code}
+			,
+			#{detail_info}
+			,
+			#{sort}
+			,
+			#{order_amount}
+			,
+			#{platform_amount}
+			,
+			#{province_id}
+			,
+			#{province_name}
+			,
+			#{agent_code}
+			,
+			#{agent_parent_code}
+			,
+			#{due_time}
+			,
+			#{shop_qrcode}
+			,
+			#{categoryId}
+			,
+			#{max_vip_cards}
+			,
+			#{qq_lat}
+			,
+			#{qq_lon}
+			,
+			#{is_promote}
+			,
+			#{recharge_amount}
+			,
+			#{service_fee}
+			,
+			#{service_add}
+			,
+			#{no_service_fee_limit}
+			,
+			#{shop_weapp_qrcode}
+			,
+			#{template_type}
+			,
+			#{shop_pay_qrcode}
+			,
+			#{trade_id}
+			,
+			#{templet_id}
+			,
+			#{templet_color}
+			,
+			#{apply_channel_price}
+			,
+			#{standby_id}
+			,
+			#{app_id}
+			,
+			#{secretKey}
+			,
+			#{leader_name}
+			,
+			#{package_id}
+			,
+			#{cooperation_status}
+			
+	</sql>
+	
+	<!-- 新增-->
+	<insert id="save" parameterType="pd" keyProperty="id" useGeneratedKeys="true">
+		insert into <include refid="tableName"></include>(
+			<include refid="Field"></include>
+		) values (
+			<include refid="FieldValue"></include>
+		)
+	</insert>
+	
+	<!-- 删除-->
+	<delete id="deleteById" parameterType="pd">
+		delete from
+			<include refid="tableName"></include> 
+		where 
+			id = #{id}
+	</delete>
+
+	<!-- 修改 -->
+	<update id="updateById" parameterType="pd">
+		update <include refid="tableName"></include> 
+		set 
+			id = #{id}
+			<if test=" id != null and id != ''">,id = #{id}</if>
+			<if test=" name != null and name != ''">,name = #{name}</if>
+			<if test=" logo != null and logo != ''">,logo = #{logo}</if>
+			<if test=" qrcode_pay != null and qrcode_pay != ''">,qrcode_pay = #{qrcode_pay}</if>
+			<if test=" city_id != null and city_id != ''">,city_id = #{city_id}</if>
+			<if test=" city_name != null and city_name != ''">,city_name = #{city_name}</if>
+			<if test=" region_id != null and region_id != ''">,region_id = #{region_id}</if>
+			<if test=" region_name != null and region_name != ''">,region_name = #{region_name}</if>
+			<if test=" address != null and address != ''">,address = #{address}</if>
+			<if test=" site != null and site != ''">,site = #{site}</if>
+			<if test=" lon != null and lon != ''">,lon = #{lon}</if>
+			<if test=" lat != null and lat != ''">,lat = #{lat}</if>
+			<if test=" tel != null and tel != ''">,tel = #{tel}</if>
+			<if test=" description != null and description != ''">,description = #{description}</if>
+			<if test=" clerk_name != null and clerk_name != ''">,clerk_name = #{clerk_name}</if>
+			<if test=" clerk_mobile != null and clerk_mobile != ''">,clerk_mobile = #{clerk_mobile}</if>
+			<if test=" status != null and status != ''">,status = #{status}</if>
+			<if test=" add_time != null and add_time != ''">,add_time = #{add_time}</if>
+			<if test=" update_time != null and update_time != ''">,update_time = #{update_time}</if>
+			<if test=" is_delete != null and is_delete != ''">,is_delete = #{is_delete}</if>
+			<if test=" community_id != null and community_id != ''">,community_id = #{community_id}</if>
+			<if test=" community_name != null and community_name != ''">,community_name = #{community_name}</if>
+			<if test=" business_type != null and business_type != ''">,business_type = #{business_type}</if>
+			<if test=" receive_order_tel != null and receive_order_tel != ''">,receive_order_tel = #{receive_order_tel}</if>
+			<if test=" work_time != null and work_time != ''">,work_time = #{work_time}</if>
+			<if test=" home_service != null and home_service != ''">,home_service = #{home_service}</if>
+			<if test=" trading_system != null and trading_system != ''">,trading_system = #{trading_system}</if>
+			<if test=" is_bind_user != null and is_bind_user != ''">,is_bind_user = #{is_bind_user}</if>
+			<if test=" bind_user_id != null and bind_user_id != ''">,bind_user_id = #{bind_user_id}</if>
+			<if test=" bind_user_time != null and bind_user_time != ''">,bind_user_time = #{bind_user_time}</if>
+			<if test=" shop_balance != null and shop_balance != ''">,shop_balance = #{shop_balance}</if>
+			<if test=" shop_amount != null and shop_amount != ''">,shop_amount = #{shop_amount}</if>
+			<if test=" balance_update_time != null and balance_update_time != ''">,balance_update_time = #{balance_update_time}</if>
+			<if test=" withdraw_amount != null and withdraw_amount != ''">,withdraw_amount = #{withdraw_amount}</if>
+			<if test=" shop_type_code != null and shop_type_code != ''">,shop_type_code = #{shop_type_code}</if>
+			<if test=" detail_info != null and detail_info != ''">,detail_info = #{detail_info}</if>
+			<if test=" sort != null and sort != ''">,sort = #{sort}</if>
+			<if test=" order_amount != null and order_amount != ''">,order_amount = #{order_amount}</if>
+			<if test=" platform_amount != null and platform_amount != ''">,platform_amount = #{platform_amount}</if>
+			<if test=" province_id != null and province_id != ''">,province_id = #{province_id}</if>
+			<if test=" province_name != null and province_name != ''">,province_name = #{province_name}</if>
+			<if test=" agent_code != null and agent_code != ''">,agent_code = #{agent_code}</if>
+			<if test=" agent_parent_code != null and agent_parent_code != ''">,agent_parent_code = #{agent_parent_code}</if>
+			<if test=" due_time != null and due_time != ''">,due_time = #{due_time}</if>
+			<if test=" shop_qrcode != null and shop_qrcode != ''">,shop_qrcode = #{shop_qrcode}</if>
+			<if test=" categoryId != null and categoryId != ''">,categoryId = #{categoryId}</if>
+			<if test=" max_vip_cards != null and max_vip_cards != ''">,max_vip_cards = #{max_vip_cards}</if>
+			<if test=" qq_lat != null and qq_lat != ''">,qq_lat = #{qq_lat}</if>
+			<if test=" qq_lon != null and qq_lon != ''">,qq_lon = #{qq_lon}</if>
+			<if test=" is_promote != null and is_promote != ''">,is_promote = #{is_promote}</if>
+			<if test=" recharge_amount != null and recharge_amount != ''">,recharge_amount = #{recharge_amount}</if>
+			<if test=" service_fee != null and service_fee != ''">,service_fee = #{service_fee}</if>
+			<if test=" service_add != null and service_add != ''">,service_add = #{service_add}</if>
+			<if test=" no_service_fee_limit != null and no_service_fee_limit != ''">,no_service_fee_limit = #{no_service_fee_limit}</if>
+			<if test=" shop_weapp_qrcode != null and shop_weapp_qrcode != ''">,shop_weapp_qrcode = #{shop_weapp_qrcode}</if>
+			<if test=" template_type != null and template_type != ''">,template_type = #{template_type}</if>
+			<if test=" shop_pay_qrcode != null and shop_pay_qrcode != ''">,shop_pay_qrcode = #{shop_pay_qrcode}</if>
+			<if test=" trade_id != null and trade_id != ''">,trade_id = #{trade_id}</if>
+			<if test=" templet_id != null and templet_id != ''">,templet_id = #{templet_id}</if>
+			<if test=" templet_color != null and templet_color != ''">,templet_color = #{templet_color}</if>
+			<if test=" apply_channel_price != null and apply_channel_price != ''">,apply_channel_price = #{apply_channel_price}</if>
+			<if test=" standby_id != null and standby_id != ''">,standby_id = #{standby_id}</if>
+			<if test=" app_id != null and app_id != ''">,app_id = #{app_id}</if>
+			<if test=" secretKey != null and secretKey != ''">,secretKey = #{secretKey}</if>
+			<if test=" leader_name != null and leader_name != ''">,leader_name = #{leader_name}</if>
+			<if test=" package_id != null and package_id != ''">,package_id = #{package_id}</if>
+			<if test=" cooperation_status != null and cooperation_status != ''">,cooperation_status = #{cooperation_status}</if>
+			,update_time = now()
+		where 
+			id = #{id}
+	</update>
+	
+	<!-- 通过ID获取数据 -->
+	<select id="findById" parameterType="pd" resultType="java.util.Map">
+		select 
+			*
+		from 
+			<include refid="tableName"></include>
+		where 
+			id = #{id}
+	</select>
+	
+	<!-- 列表(分页) -->
+	<select id="list" parameterType="pd" resultType="java.util.Map">
+		select
+			t.*
+		from 
+			<include refid="tableName"></include> t
+			where 1 =1
+				<if test=" id != null and id != ''">and t.id = #{id}</if> 
+				<if test=" name != null and name != ''">and t.name = #{name}</if> 
+				<if test=" logo != null and logo != ''">and t.logo = #{logo}</if> 
+				<if test=" qrcode_pay != null and qrcode_pay != ''">and t.qrcode_pay = #{qrcode_pay}</if> 
+				<if test=" city_id != null and city_id != ''">and t.city_id = #{city_id}</if> 
+				<if test=" city_name != null and city_name != ''">and t.city_name = #{city_name}</if> 
+				<if test=" region_id != null and region_id != ''">and t.region_id = #{region_id}</if> 
+				<if test=" region_name != null and region_name != ''">and t.region_name = #{region_name}</if> 
+				<if test=" address != null and address != ''">and t.address = #{address}</if> 
+				<if test=" site != null and site != ''">and t.site = #{site}</if> 
+				<if test=" lon != null and lon != ''">and t.lon = #{lon}</if> 
+				<if test=" lat != null and lat != ''">and t.lat = #{lat}</if> 
+				<if test=" tel != null and tel != ''">and t.tel = #{tel}</if> 
+				<if test=" description != null and description != ''">and t.description = #{description}</if> 
+				<if test=" clerk_name != null and clerk_name != ''">and t.clerk_name = #{clerk_name}</if> 
+				<if test=" clerk_mobile != null and clerk_mobile != ''">and t.clerk_mobile = #{clerk_mobile}</if> 
+				<if test=" status != null and status != ''">and t.status = #{status}</if> 
+				<if test=" add_time != null and add_time != ''">and t.add_time = #{add_time}</if> 
+				<if test=" update_time != null and update_time != ''">and t.update_time = #{update_time}</if> 
+				<if test=" is_delete != null and is_delete != ''">and t.is_delete = #{is_delete}</if> 
+				<if test=" community_id != null and community_id != ''">and t.community_id = #{community_id}</if> 
+				<if test=" community_name != null and community_name != ''">and t.community_name = #{community_name}</if> 
+				<if test=" business_type != null and business_type != ''">and t.business_type = #{business_type}</if> 
+				<if test=" receive_order_tel != null and receive_order_tel != ''">and t.receive_order_tel = #{receive_order_tel}</if> 
+				<if test=" work_time != null and work_time != ''">and t.work_time = #{work_time}</if> 
+				<if test=" home_service != null and home_service != ''">and t.home_service = #{home_service}</if> 
+				<if test=" trading_system != null and trading_system != ''">and t.trading_system = #{trading_system}</if> 
+				<if test=" is_bind_user != null and is_bind_user != ''">and t.is_bind_user = #{is_bind_user}</if> 
+				<if test=" bind_user_id != null and bind_user_id != ''">and t.bind_user_id = #{bind_user_id}</if> 
+				<if test=" bind_user_time != null and bind_user_time != ''">and t.bind_user_time = #{bind_user_time}</if> 
+				<if test=" shop_balance != null and shop_balance != ''">and t.shop_balance = #{shop_balance}</if> 
+				<if test=" shop_amount != null and shop_amount != ''">and t.shop_amount = #{shop_amount}</if> 
+				<if test=" balance_update_time != null and balance_update_time != ''">and t.balance_update_time = #{balance_update_time}</if> 
+				<if test=" withdraw_amount != null and withdraw_amount != ''">and t.withdraw_amount = #{withdraw_amount}</if> 
+				<if test=" shop_type_code != null and shop_type_code != ''">and t.shop_type_code = #{shop_type_code}</if> 
+				<if test=" detail_info != null and detail_info != ''">and t.detail_info = #{detail_info}</if> 
+				<if test=" sort != null and sort != ''">and t.sort = #{sort}</if> 
+				<if test=" order_amount != null and order_amount != ''">and t.order_amount = #{order_amount}</if> 
+				<if test=" platform_amount != null and platform_amount != ''">and t.platform_amount = #{platform_amount}</if> 
+				<if test=" province_id != null and province_id != ''">and t.province_id = #{province_id}</if> 
+				<if test=" province_name != null and province_name != ''">and t.province_name = #{province_name}</if> 
+				<if test=" agent_code != null and agent_code != ''">and t.agent_code = #{agent_code}</if> 
+				<if test=" agent_parent_code != null and agent_parent_code != ''">and t.agent_parent_code = #{agent_parent_code}</if> 
+				<if test=" due_time != null and due_time != ''">and t.due_time = #{due_time}</if> 
+				<if test=" shop_qrcode != null and shop_qrcode != ''">and t.shop_qrcode = #{shop_qrcode}</if> 
+				<if test=" categoryId != null and categoryId != ''">and t.categoryId = #{categoryId}</if> 
+				<if test=" max_vip_cards != null and max_vip_cards != ''">and t.max_vip_cards = #{max_vip_cards}</if> 
+				<if test=" qq_lat != null and qq_lat != ''">and t.qq_lat = #{qq_lat}</if> 
+				<if test=" qq_lon != null and qq_lon != ''">and t.qq_lon = #{qq_lon}</if> 
+				<if test=" is_promote != null and is_promote != ''">and t.is_promote = #{is_promote}</if> 
+				<if test=" recharge_amount != null and recharge_amount != ''">and t.recharge_amount = #{recharge_amount}</if> 
+				<if test=" service_fee != null and service_fee != ''">and t.service_fee = #{service_fee}</if> 
+				<if test=" service_add != null and service_add != ''">and t.service_add = #{service_add}</if> 
+				<if test=" no_service_fee_limit != null and no_service_fee_limit != ''">and t.no_service_fee_limit = #{no_service_fee_limit}</if> 
+				<if test=" shop_weapp_qrcode != null and shop_weapp_qrcode != ''">and t.shop_weapp_qrcode = #{shop_weapp_qrcode}</if> 
+				<if test=" template_type != null and template_type != ''">and t.template_type = #{template_type}</if> 
+				<if test=" shop_pay_qrcode != null and shop_pay_qrcode != ''">and t.shop_pay_qrcode = #{shop_pay_qrcode}</if> 
+				<if test=" trade_id != null and trade_id != ''">and t.trade_id = #{trade_id}</if> 
+				<if test=" templet_id != null and templet_id != ''">and t.templet_id = #{templet_id}</if> 
+				<if test=" templet_color != null and templet_color != ''">and t.templet_color = #{templet_color}</if> 
+				<if test=" apply_channel_price != null and apply_channel_price != ''">and t.apply_channel_price = #{apply_channel_price}</if> 
+				<if test=" standby_id != null and standby_id != ''">and t.standby_id = #{standby_id}</if> 
+				<if test=" app_id != null and app_id != ''">and t.app_id = #{app_id}</if> 
+				<if test=" secretKey != null and secretKey != ''">and t.secretKey = #{secretKey}</if>
+				<if test=" leader_name != null and leader_name != ''">and t.leader_name = #{leader_name}</if> 
+				<if test=" package_id != null and package_id != ''">and t.package_id = #{package_id}</if> 
+				<if test=" cooperation_status != null and cooperation_status != ''">and t.cooperation_status = #{cooperation_status}</if> 
+			order by t.add_time DESC
+		limit #{offset}, #{pageSize}
+	</select>
+	
+	<!-- 列表(分页) -->
+	<select id="listCount" parameterType="pd" resultType="java.lang.Integer">
+		select
+		 	count(*) as totalCount
+		from 
+			<include refid="tableName"></include> t
+			where 1 =1
+				<if test=" id != null and id != ''">and t.id = #{id}</if> 
+				<if test=" name != null and name != ''">and t.name = #{name}</if> 
+				<if test=" logo != null and logo != ''">and t.logo = #{logo}</if> 
+				<if test=" qrcode_pay != null and qrcode_pay != ''">and t.qrcode_pay = #{qrcode_pay}</if> 
+				<if test=" city_id != null and city_id != ''">and t.city_id = #{city_id}</if> 
+				<if test=" city_name != null and city_name != ''">and t.city_name = #{city_name}</if> 
+				<if test=" region_id != null and region_id != ''">and t.region_id = #{region_id}</if> 
+				<if test=" region_name != null and region_name != ''">and t.region_name = #{region_name}</if> 
+				<if test=" address != null and address != ''">and t.address = #{address}</if> 
+				<if test=" site != null and site != ''">and t.site = #{site}</if> 
+				<if test=" lon != null and lon != ''">and t.lon = #{lon}</if> 
+				<if test=" lat != null and lat != ''">and t.lat = #{lat}</if> 
+				<if test=" tel != null and tel != ''">and t.tel = #{tel}</if> 
+				<if test=" description != null and description != ''">and t.description = #{description}</if> 
+				<if test=" clerk_name != null and clerk_name != ''">and t.clerk_name = #{clerk_name}</if> 
+				<if test=" clerk_mobile != null and clerk_mobile != ''">and t.clerk_mobile = #{clerk_mobile}</if> 
+				<if test=" status != null and status != ''">and t.status = #{status}</if> 
+				<if test=" add_time != null and add_time != ''">and t.add_time = #{add_time}</if> 
+				<if test=" update_time != null and update_time != ''">and t.update_time = #{update_time}</if> 
+				<if test=" is_delete != null and is_delete != ''">and t.is_delete = #{is_delete}</if> 
+				<if test=" community_id != null and community_id != ''">and t.community_id = #{community_id}</if> 
+				<if test=" community_name != null and community_name != ''">and t.community_name = #{community_name}</if> 
+				<if test=" business_type != null and business_type != ''">and t.business_type = #{business_type}</if> 
+				<if test=" receive_order_tel != null and receive_order_tel != ''">and t.receive_order_tel = #{receive_order_tel}</if> 
+				<if test=" work_time != null and work_time != ''">and t.work_time = #{work_time}</if> 
+				<if test=" home_service != null and home_service != ''">and t.home_service = #{home_service}</if> 
+				<if test=" trading_system != null and trading_system != ''">and t.trading_system = #{trading_system}</if> 
+				<if test=" is_bind_user != null and is_bind_user != ''">and t.is_bind_user = #{is_bind_user}</if> 
+				<if test=" bind_user_id != null and bind_user_id != ''">and t.bind_user_id = #{bind_user_id}</if> 
+				<if test=" bind_user_time != null and bind_user_time != ''">and t.bind_user_time = #{bind_user_time}</if> 
+				<if test=" shop_balance != null and shop_balance != ''">and t.shop_balance = #{shop_balance}</if> 
+				<if test=" shop_amount != null and shop_amount != ''">and t.shop_amount = #{shop_amount}</if> 
+				<if test=" balance_update_time != null and balance_update_time != ''">and t.balance_update_time = #{balance_update_time}</if> 
+				<if test=" withdraw_amount != null and withdraw_amount != ''">and t.withdraw_amount = #{withdraw_amount}</if> 
+				<if test=" shop_type_code != null and shop_type_code != ''">and t.shop_type_code = #{shop_type_code}</if> 
+				<if test=" detail_info != null and detail_info != ''">and t.detail_info = #{detail_info}</if> 
+				<if test=" sort != null and sort != ''">and t.sort = #{sort}</if> 
+				<if test=" order_amount != null and order_amount != ''">and t.order_amount = #{order_amount}</if> 
+				<if test=" platform_amount != null and platform_amount != ''">and t.platform_amount = #{platform_amount}</if> 
+				<if test=" province_id != null and province_id != ''">and t.province_id = #{province_id}</if> 
+				<if test=" province_name != null and province_name != ''">and t.province_name = #{province_name}</if> 
+				<if test=" agent_code != null and agent_code != ''">and t.agent_code = #{agent_code}</if> 
+				<if test=" agent_parent_code != null and agent_parent_code != ''">and t.agent_parent_code = #{agent_parent_code}</if> 
+				<if test=" due_time != null and due_time != ''">and t.due_time = #{due_time}</if> 
+				<if test=" shop_qrcode != null and shop_qrcode != ''">and t.shop_qrcode = #{shop_qrcode}</if> 
+				<if test=" categoryId != null and categoryId != ''">and t.categoryId = #{categoryId}</if> 
+				<if test=" max_vip_cards != null and max_vip_cards != ''">and t.max_vip_cards = #{max_vip_cards}</if> 
+				<if test=" qq_lat != null and qq_lat != ''">and t.qq_lat = #{qq_lat}</if> 
+				<if test=" qq_lon != null and qq_lon != ''">and t.qq_lon = #{qq_lon}</if> 
+				<if test=" is_promote != null and is_promote != ''">and t.is_promote = #{is_promote}</if> 
+				<if test=" recharge_amount != null and recharge_amount != ''">and t.recharge_amount = #{recharge_amount}</if> 
+				<if test=" service_fee != null and service_fee != ''">and t.service_fee = #{service_fee}</if> 
+				<if test=" service_add != null and service_add != ''">and t.service_add = #{service_add}</if> 
+				<if test=" no_service_fee_limit != null and no_service_fee_limit != ''">and t.no_service_fee_limit = #{no_service_fee_limit}</if> 
+				<if test=" shop_weapp_qrcode != null and shop_weapp_qrcode != ''">and t.shop_weapp_qrcode = #{shop_weapp_qrcode}</if> 
+				<if test=" template_type != null and template_type != ''">and t.template_type = #{template_type}</if> 
+				<if test=" shop_pay_qrcode != null and shop_pay_qrcode != ''">and t.shop_pay_qrcode = #{shop_pay_qrcode}</if> 
+				<if test=" trade_id != null and trade_id != ''">and t.trade_id = #{trade_id}</if> 
+				<if test=" templet_id != null and templet_id != ''">and t.templet_id = #{templet_id}</if> 
+				<if test=" templet_color != null and templet_color != ''">and t.templet_color = #{templet_color}</if> 
+				<if test=" apply_channel_price != null and apply_channel_price != ''">and t.apply_channel_price = #{apply_channel_price}</if> 
+				<if test=" standby_id != null and standby_id != ''">and t.standby_id = #{standby_id}</if> 
+				<if test=" app_id != null and app_id != ''">and t.app_id = #{app_id}</if> 
+				<if test=" secretKey != null and secretKey != ''">and t.secretKey = #{secretKey}</if>
+				<if test=" leader_name != null and leader_name != ''">and t.leader_name = #{leader_name}</if> 
+				<if test=" package_id != null and package_id != ''">and t.package_id = #{package_id}</if> 
+				<if test=" cooperation_status != null and cooperation_status != ''">and t.cooperation_status = #{cooperation_status}</if> 
+	</select>
+	
+	<!-- 列表(全部) -->
+	<select id="listAll" parameterType="pd" resultType="java.util.Map">
+		select
+			t.*
+		from 
+			<include refid="tableName"></include> t
+			where 1 =1
+				<if test=" id != null and id != ''">and t.id = #{id}</if> 
+				<if test=" name != null and name != ''">and t.name = #{name}</if> 
+				<if test=" logo != null and logo != ''">and t.logo = #{logo}</if> 
+				<if test=" qrcode_pay != null and qrcode_pay != ''">and t.qrcode_pay = #{qrcode_pay}</if> 
+				<if test=" city_id != null and city_id != ''">and t.city_id = #{city_id}</if> 
+				<if test=" city_name != null and city_name != ''">and t.city_name = #{city_name}</if> 
+				<if test=" region_id != null and region_id != ''">and t.region_id = #{region_id}</if> 
+				<if test=" region_name != null and region_name != ''">and t.region_name = #{region_name}</if> 
+				<if test=" address != null and address != ''">and t.address = #{address}</if> 
+				<if test=" site != null and site != ''">and t.site = #{site}</if> 
+				<if test=" lon != null and lon != ''">and t.lon = #{lon}</if> 
+				<if test=" lat != null and lat != ''">and t.lat = #{lat}</if> 
+				<if test=" tel != null and tel != ''">and t.tel = #{tel}</if> 
+				<if test=" description != null and description != ''">and t.description = #{description}</if> 
+				<if test=" clerk_name != null and clerk_name != ''">and t.clerk_name = #{clerk_name}</if> 
+				<if test=" clerk_mobile != null and clerk_mobile != ''">and t.clerk_mobile = #{clerk_mobile}</if> 
+				<if test=" status != null and status != ''">and t.status = #{status}</if> 
+				<if test=" add_time != null and add_time != ''">and t.add_time = #{add_time}</if> 
+				<if test=" update_time != null and update_time != ''">and t.update_time = #{update_time}</if> 
+				<if test=" is_delete != null and is_delete != ''">and t.is_delete = #{is_delete}</if> 
+				<if test=" community_id != null and community_id != ''">and t.community_id = #{community_id}</if> 
+				<if test=" community_name != null and community_name != ''">and t.community_name = #{community_name}</if> 
+				<if test=" business_type != null and business_type != ''">and t.business_type = #{business_type}</if> 
+				<if test=" receive_order_tel != null and receive_order_tel != ''">and t.receive_order_tel = #{receive_order_tel}</if> 
+				<if test=" work_time != null and work_time != ''">and t.work_time = #{work_time}</if> 
+				<if test=" home_service != null and home_service != ''">and t.home_service = #{home_service}</if> 
+				<if test=" trading_system != null and trading_system != ''">and t.trading_system = #{trading_system}</if> 
+				<if test=" is_bind_user != null and is_bind_user != ''">and t.is_bind_user = #{is_bind_user}</if> 
+				<if test=" bind_user_id != null and bind_user_id != ''">and t.bind_user_id = #{bind_user_id}</if> 
+				<if test=" bind_user_time != null and bind_user_time != ''">and t.bind_user_time = #{bind_user_time}</if> 
+				<if test=" shop_balance != null and shop_balance != ''">and t.shop_balance = #{shop_balance}</if> 
+				<if test=" shop_amount != null and shop_amount != ''">and t.shop_amount = #{shop_amount}</if> 
+				<if test=" balance_update_time != null and balance_update_time != ''">and t.balance_update_time = #{balance_update_time}</if> 
+				<if test=" withdraw_amount != null and withdraw_amount != ''">and t.withdraw_amount = #{withdraw_amount}</if> 
+				<if test=" shop_type_code != null and shop_type_code != ''">and t.shop_type_code = #{shop_type_code}</if> 
+				<if test=" detail_info != null and detail_info != ''">and t.detail_info = #{detail_info}</if> 
+				<if test=" sort != null and sort != ''">and t.sort = #{sort}</if> 
+				<if test=" order_amount != null and order_amount != ''">and t.order_amount = #{order_amount}</if> 
+				<if test=" platform_amount != null and platform_amount != ''">and t.platform_amount = #{platform_amount}</if> 
+				<if test=" province_id != null and province_id != ''">and t.province_id = #{province_id}</if> 
+				<if test=" province_name != null and province_name != ''">and t.province_name = #{province_name}</if> 
+				<if test=" agent_code != null and agent_code != ''">and t.agent_code = #{agent_code}</if> 
+				<if test=" agent_parent_code != null and agent_parent_code != ''">and t.agent_parent_code = #{agent_parent_code}</if> 
+				<if test=" due_time != null and due_time != ''">and t.due_time = #{due_time}</if> 
+				<if test=" shop_qrcode != null and shop_qrcode != ''">and t.shop_qrcode = #{shop_qrcode}</if> 
+				<if test=" categoryId != null and categoryId != ''">and t.categoryId = #{categoryId}</if> 
+				<if test=" max_vip_cards != null and max_vip_cards != ''">and t.max_vip_cards = #{max_vip_cards}</if> 
+				<if test=" qq_lat != null and qq_lat != ''">and t.qq_lat = #{qq_lat}</if> 
+				<if test=" qq_lon != null and qq_lon != ''">and t.qq_lon = #{qq_lon}</if> 
+				<if test=" is_promote != null and is_promote != ''">and t.is_promote = #{is_promote}</if> 
+				<if test=" recharge_amount != null and recharge_amount != ''">and t.recharge_amount = #{recharge_amount}</if> 
+				<if test=" service_fee != null and service_fee != ''">and t.service_fee = #{service_fee}</if> 
+				<if test=" service_add != null and service_add != ''">and t.service_add = #{service_add}</if> 
+				<if test=" no_service_fee_limit != null and no_service_fee_limit != ''">and t.no_service_fee_limit = #{no_service_fee_limit}</if> 
+				<if test=" shop_weapp_qrcode != null and shop_weapp_qrcode != ''">and t.shop_weapp_qrcode = #{shop_weapp_qrcode}</if> 
+				<if test=" template_type != null and template_type != ''">and t.template_type = #{template_type}</if> 
+				<if test=" shop_pay_qrcode != null and shop_pay_qrcode != ''">and t.shop_pay_qrcode = #{shop_pay_qrcode}</if> 
+				<if test=" trade_id != null and trade_id != ''">and t.trade_id = #{trade_id}</if> 
+				<if test=" templet_id != null and templet_id != ''">and t.templet_id = #{templet_id}</if> 
+				<if test=" templet_color != null and templet_color != ''">and t.templet_color = #{templet_color}</if> 
+				<if test=" apply_channel_price != null and apply_channel_price != ''">and t.apply_channel_price = #{apply_channel_price}</if> 
+				<if test=" standby_id != null and standby_id != ''">and t.standby_id = #{standby_id}</if> 
+				<if test=" app_id != null and app_id != ''">and t.app_id = #{app_id}</if> 
+				<if test=" secretKey != null and secretKey != ''">and t.secretKey = #{secretKey}</if>
+				<if test=" leader_name != null and leader_name != ''">and t.leader_name = #{leader_name}</if> 
+				<if test=" package_id != null and package_id != ''">and t.package_id = #{package_id}</if> 
+				<if test=" cooperation_status != null and cooperation_status != ''">and t.cooperation_status = #{cooperation_status}</if> 
+			order by t.add_time DESC
+	</select>
+</mapper>

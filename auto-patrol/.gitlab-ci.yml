@@ -1,0 +1,118 @@
+stages:
+  - build
+  - analysis
+  - coverage
+
+
+variables:
+  GIT_STRATEGY: clone
+  COVERAGE_CONFIG: "cov_config.json"
+  # 强制使用Linux路径风格1
+  MSYS_NO_PATHCONV: 1
+  PROJECT_LANGUAGE: "java"
+  CI_LANGUAGE_IMAGE: "docker-host.csnd.com/openjdk:11-csnd"
+  #GIT_SUBMODULE_STRATEGY: recursive
+  BRANCH_NAME: ${CI_MERGE_REQUEST_SOURCE_BRANCH_NAME}
+  SONAR_PROJECT_PROPERTIES: sonar-project.properties
+
+
+cache:
+  key: "$CI_COMMIT_REF_SLUG"
+  paths:
+    - .m2/repository
+
+
+# 构建阶段
+build:
+  stage: build
+  image: docker-host.csnd.com/custom-sonar:v2
+  before_script:
+    #替换url
+    # - git config --global url."https://cicd:${CI_TOKEN}@gitlab.csnd.com".insteadOf "https://gitlab.csnd.com"
+    # # 初始化和更新子模块
+    # - git submodule sync --recursive
+    # - git submodule update --init --recursive
+    - curl -k -o settings.xml "https://minio.csnd.com/api/v1/buckets/test-platform/objects/download?prefix=Y292ZXJnZS9zZXR0aW5ncy54bWw="
+  script:
+    - mvn clean install -U -s ./settings.xml -Dretry=3 -DskipTests
+    - find . -type d -name "classes" | tar -czf all-classes.tar.gz -T -
+  artifacts:
+    when: always
+    paths:
+    - all-classes.tar.gz
+    expire_in: 1 week
+  only:
+    - merge_requests
+
+
+# 扫描阶段
+analysis:
+  stage: analysis
+  image: docker-host.csnd.com/custom-sonar:v2
+  dependencies:
+    - build
+  script:
+    - tar -xzf all-classes.tar.gz
+    - echo "" >> $SONAR_PROJECT_PROPERTIES
+    - export SRC_PATHS=$(find . -type d -name 'src' | sed 's|^\./||' | awk '{printf "%s,",$0} END{print ""}' | sed 's/,$//')
+    - echo "sonar.sources=$SRC_PATHS" >> $SONAR_PROJECT_PROPERTIES
+    - echo "" >> $SONAR_PROJECT_PROPERTIES
+    - echo "sonar.branch.name=${BRANCH_NAME}" >> sonar-project.properties
+    - echo "" >> $SONAR_PROJECT_PROPERTIES
+    - echo "sonar.java.binaries=$(find . -type d -name "classes" | paste -sd "," -)" >> $SONAR_PROJECT_PROPERTIES
+    - cat $SONAR_PROJECT_PROPERTIES
+    - sonar-scanner -X
+
+  # allow_failure: true
+  only:
+   - merge_requests
+  artifacts:
+    when: always
+
+
+coverage-check:
+  stage: coverage
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  image:
+    name: docker-host.csnd.com/openjdk:11-csnd
+    entrypoint: [""]
+  before_script:
+
+    - apt-get update && apt-get install -y git
+    - git branch -a
+    - git fetch --all
+    - echo "当前源分支为：" $BRANCH_NAME
+    - echo "当前目标分支为：" $CI_MERGE_REQUEST_TARGET_BRANCH_NAME
+    #替换url
+    # - git config --global url."https://cicd:${CI_TOKEN}@gitlab.csnd.com".insteadOf "https://gitlab.csnd.com"
+    # # 初始化和更新子模块
+    # - git submodule sync --recursive
+    # - git submodule update --init --recursive
+    - curl -k -o settings.xml "https://minio.csnd.com/api/v1/buckets/test-platform/objects/download?prefix=Y292ZXJnZS9zZXR0aW5ncy54bWw="
+    - curl -k -o coverage_analyzer.py "https://minio.csnd.com/api/v1/buckets/test-platform/objects/download?prefix=Y292ZXJnZS9jb3ZlcmFnZV9hbmFseXplci5weQ==" 
+  script:
+    # 根据不同语言安装依赖
+    - apt-get update && apt-get install -y python3-pip
+    - |
+      case "$PROJECT_LANGUAGE" in
+        "java")
+          apt-get install -y maven
+          ;;
+        "go")
+          apt-get install -y golang
+          export GOPATH="/go"
+          export PATH="$PATH:/go/bin"
+          ;;
+      esac
+    # 执行覆盖率检查
+    - python3 coverage_analyzer.py
+  artifacts:
+      when: always
+      reports:
+        junit: coverage_report.xml
+      paths:
+        - report/target/site/jacoco-aggregate/jacoco.xml
+  cache:
+      paths:
+        - .cache/pip

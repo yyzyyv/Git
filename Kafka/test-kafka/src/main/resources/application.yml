@@ -1,0 +1,37 @@
+server:
+  port: 8001
+
+logging:
+  level:
+    org.apache.kafka.clients.admin: WARN
+    org.apache.kafka: WARN
+
+# Kafka 连接配置
+kafka:
+  security-protocol: SASL_SSL
+  sasl-mechanism: SCRAM-SHA-512
+  enabled-protocols: TLSv1.2
+  ca-type: PKCS12
+#  path: /home/yunwei1/kafka-test/
+  path: classpath:/ssl/
+
+  bootstrap-servers: 172.18.26.153:6668,172.18.26.154:6668,172.18.26.155:6668
+#  bootstrap-servers: 121.29.4.208:21001,121.29.4.208:21002,121.29.4.208:21003
+  ca-username: j33F45JQdz
+  ca-password: 4v4xDsJe8LCGy7qe
+
+  truststore-file: ${kafka.path}kafka.truststore.p12
+  truststore-password: caBUZKajTQfMVrXb0h
+
+#  keystore-location: ${kafka.path}donghang.keystore.p12
+#  keystore-password: sVMktGBDl65jaujc
+
+  # map 形式：key=文件名, value=密码
+  keystores:
+    donghang:
+      file: ${kafka.path}donghang.keystore.p12
+      password: sVMktGBDl65jaujc
+    zhongyu:
+      file: ${kafka.path}zhongyu.keystore.p12
+      password: iQJC20GakZmNyyAX
+

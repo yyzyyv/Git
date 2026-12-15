@@ -1,0 +1,67 @@
+eureka:
+  client:
+    serviceUrl:
+      defaultZone: http://127.0.0.1:8761/eureka/
+  instance:
+    hostname: ${spring.cloud.client.ipAddress}
+    status-page-url: http://${eureka.instance.hostname}:${server.port}/swagger-ui.html
+server:
+  port: 8764
+spring:
+  application:
+    name: template
+  instance:
+    prefer-ip-address: true
+    lease-renewal-interval-in-seconds: 1
+    lease-expiration-duration-in-seconds: 2
+  #-------------------缓存配置开始----------------------
+  redis:
+    database: 0
+    host: iloomo.com
+    port: 5379
+    password: a123@redis,a123
+    jedis:
+      pool:
+        max-idle: 8
+        min-idle: 0
+        max-active: 8
+        max-wait: -1
+    timeout: 5000
+  session:
+    timeout: 3600
+    #-------------------缓存配置结束----------------------
+
+    #-------------------数据库配置开始----------------------
+    #192.168.1.158:3306
+  #-------------------数据库配置开始----------------------
+  datasource:
+    master:
+      #      driverClassName: com.mysql.jdbc.Driver
+      #      url: jdbc:mysql://47.94.80.16:3306/linglingtui?characterEncoding=utf8
+      #      username: root
+      #      password: a123@Mysql,a123  #hbzxt.123
+      driverClassName: com.mysql.cj.jdbc.Driver
+      url: jdbc:mysql://iloomo.com:53306/iloomo?characterEncoding=utf8&serverTimezone=GMT%2B8
+      username: iloomo
+      password: Iloomo@123 #hbzxt.123
+      idleTimeout: 1800000
+      initialSize: 5  # 初始化连接数
+      minIdle: 5      # 最小空闲连接数
+      maxActive: 20   # 最大活动连接数
+      maxWait: 60000  # 配置获取连接等待超时的时间
+      timeBetweenEvictionRunsMillis: 60000  # 配置间隔多久才进行一次检测，检测需要关闭的空闲连接，单位是毫秒
+      minEvictableIdleTimeMillis: 300000    # 配置一个连接在池中最小生存的时间，单位是毫秒
+      validationQuery: SELECT 1             # 校验SQL
+      testWhileIdle: true
+      testOnBorrow: false
+      testOnReturn: false
+      poolPreparedStatements: true          # 打开PSCache，并且指定每个连接上PSCache的大小
+      maxPoolPreparedStatementPerConnectionSize: 20
+      filters: stat,wall                    # 配置监控统计拦截的filters，去掉后监控界面sql无法统计，'wall'用于防火墙
+      connectionProperties: druid.stat.mergeSql=true;druid.stat.slowSqlMillis=5000  # 通过connectProperties属性来打开mergeSql功能；慢SQL记录
+      useGlobalDataSourceStat: true         # 合并多个DruidDataSource的监控数据
+  #-------------------日志配置开始----------------------
+  logging:
+    config: classpath:log/logback-spring.xml
+    level:
+      com.iloomo: debug #打印SQL语句

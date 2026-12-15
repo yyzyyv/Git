@@ -1,0 +1,16 @@
+{
+  "language": "java",
+  "coverage_threshold": {
+    "global": 0,
+    "incremental":0
+  },
+  "ignore_paths": [
+    "coverage_analyzer.py",
+    "cov_config.json",
+    "**/tests/**",
+    "**/vendor/**",
+    "tests/**",
+    "**.yml",
+    "**.xml"
+  ]
+}

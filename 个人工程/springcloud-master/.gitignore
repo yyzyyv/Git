@@ -1,0 +1,6 @@
+kernels-cloud/kernels-cloud-eureka/target/
+kernels-ribbon/kernels-ribbon-system/target/
+.idea/
+iloomo-eureka/target/
+iloomo-ribbon/target/classes/
+iloomo-ribbon/target/

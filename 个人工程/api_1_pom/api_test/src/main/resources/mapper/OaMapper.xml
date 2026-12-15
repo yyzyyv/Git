@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bmsoft.analysis.sdAnalysisserver.mapper.OaDao">
+
+	<resultMap id="resultMap" type="java.util.Map">
+		<result column="NAME" property="name"></result>
+		<result column="VALUE" property="value"></result>
+	</resultMap>
+
+	<select id="queryFwCount" resultType="map">
+		select count(*) fwCount from  WT_DISPATCH_PAPER t
+	</select>
+	<select id="querySwCount" resultType="map">
+		select count(*) swCount from  WT_RECEIPT t
+	</select>
+	<select id="queryFwQk" resultMap="resultMap">
+		select b.step_name name,count(*) value  from WT_DISPATCH_PAPER a inner join
+		WT_DISPATCH_PAPER_RECORD b on a.id=b.paper_id  group by b.step_name
+	</select>
+	<select id="queryFwMj" resultMap="resultMap">
+		select case
+         when secret_lvl = '1' then
+          '未设定'
+         when secret_lvl = '2' then
+          '机密'
+         when secret_lvl = '3' then
+          '秘密'
+         when secret_lvl = '4' then
+          '工作秘密'
+         when secret_lvl = '5' then
+          '待定'
+       end name,
+       count(*) value
+  from WT_DISPATCH_PAPER t
+  group by case
+                  when secret_lvl = '1' then
+                   '未设定'
+                  when secret_lvl = '2' then
+                   '机密'
+                  when secret_lvl = '3' then
+                   '秘密'
+                  when secret_lvl = '4' then
+                   '工作秘密'
+                  when secret_lvl = '5' then
+                   '待定'
+                end
+	</select>
+	<select id="queryFwDw" resultMap="resultMap">
+	select * from (
+	  select sponsor name,count(*)value from  WT_DISPATCH_PAPER t  group by sponsor) a order by a.value desc
+	</select>
+	<select id="querySwQk" resultMap="resultMap">
+		select DQblbz name,count(*) value from wt_receipt t where DQblbz is not null group by  DQblbz
+	</select>
+	<select id="querySwMj" resultMap="resultMap">
+		select mj name,count(*) value from wt_receipt t group by mj
+	</select>
+	<select id="querySwDw" resultMap="resultMap">
+		select * from (
+		select lwdw name,count(*) value from wt_receipt t group by lwdw
+		)a order by a.value desc
+
+	</select>
+</mapper>

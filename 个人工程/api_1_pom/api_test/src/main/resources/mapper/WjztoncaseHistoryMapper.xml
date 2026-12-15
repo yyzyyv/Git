@@ -1,0 +1,234 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bmsoft.analysis.wjztoncase.mapper.WjztoncaseHistoryMapper">
+
+  <resultMap id="HistoryResultmMap" type="com.bmsoft.analysis.wjztoncase.model.WjztOnCaseHistory">
+    <id column="id" property="id" jdbcType="INTEGER"/>
+    <result property="provinceCode" column="province_code" jdbcType="VARCHAR"/>
+    <result property="cityCode" column="city_code" jdbcType="VARCHAR"/>
+    <result property="regionCode" column="region_code" jdbcType="VARCHAR"/>
+    <result property="beginTime" column="begin_time" jdbcType="VARCHAR"/>
+    <result property="endTime" column="end_time" jdbcType="VARCHAR"/>
+    <result property="targetCode" column="target_code" jdbcType="VARCHAR"/>
+    <result property="targetSelected" column="target_selected" jdbcType="VARCHAR"/>
+    <result property="targetOrder" column="target_order" jdbcType="INTEGER"/>
+    <result property="resultY" column="result_y" jdbcType="VARCHAR"/>
+    <result property="resultX" column="result_x" jdbcType="VARCHAR"/>
+    <result property="targetX" column="target_x" jdbcType="VARCHAR"/>
+    <result property="analysisConditon" column="analysis_conditon" jdbcType="VARCHAR"/>
+    <result property="dimensionCode" column="dimension_code" jdbcType="VARCHAR"/>
+    <result property="explainWord" column="explain_word" jdbcType="VARCHAR"/>
+
+  </resultMap>
+
+
+  <select id="getHistoryBytargetCode" resultMap="HistoryResultmMap"
+    parameterType="com.bmsoft.analysis.wjztoncase.model.AnalysisIndexDTO">
+
+  select id,province_code,city_code,region_code,begin_time,end_time,target_code,target_selected,
+  target_order,target_x,result_x,result_y,analysis_conditon from bsf_bm_ztfx_case_history
+  where analysis_no =#{analysisNo} and target_code=#{targetCode} and targetX is not null
+
+</select>
+
+  <select id="getHistoryByOrdey" resultMap="HistoryResultmMap">
+
+  select id,province_code,city_code,region_code,begin_time,end_time,target_code,target_selected,explain_word,
+  target_order,target_x,result_x,result_y,analysis_conditon,dimension_code from bsf_bm_ztfx_case_history
+  where analysis_no =#{1} and target_order=#{0}
+
+</select>
+
+  <select id="getByNoAndCode" resultMap="HistoryResultmMap"
+    parameterType="com.bmsoft.analysis.wjztoncase.model.WxjsRequestDTO">
+
+    select
+    target_order,target_x,result_x,result_y,analysis_conditon,dimension_code from
+    bsf_bm_ztfx_case_history
+    where analysis_no =#{analysisNo}
+    <if test="analysisTargetCode!=null and analysisTargetCode!=''">
+    and analysis_conditon=#{analysisTargetCode}
+    and target_x is not null
+  </if>
+    <if test="analysisTargetCode==null ">
+    and target_order=1
+  </if>
+  </select>
+
+  <delete id="deleteAnalysisHistory"
+    parameterType="com.bmsoft.analysis.wjztoncase.model.WxjsRequestDTO">
+
+    delete from bsf_bm_ztfx_case_history
+    where analysis_no =#{analysisNo}
+    and target_order &gt; #{analysisOrder}
+
+  </delete>
+
+
+  <select id="getHistoryByAnalysisNo" resultMap="HistoryResultmMap"
+    parameterType="java.lang.String">
+
+  select id,province_code,city_code,region_code,begin_time,end_time,target_code,target_selected,
+  target_order,analysis_conditon,target_x,dimension_code,explain_word,result_x,result_y,analysis_dimension
+  from bsf_bm_ztfx_case_history
+  where
+  analysis_no =#{0}
+  order by target_order
+</select>
+
+  <select id="getTargetX" resultMap="HistoryResultmMap"
+     parameterType="java.lang.String">
+
+  select id,province_code,city_code,region_code,begin_time,end_time,target_code,target_selected,
+  target_order,analysis_conditon,target_x,dimension_code,explain_word,result_x,result_y,analysis_dimension
+  from bsf_bm_ztfx_case_history
+  where
+  analysis_no =#{0} and target_x is not null
+  order by target_order desc
+</select>
+
+  <select id="getTargetSelectedList" resultMap="HistoryResultmMap"
+    parameterType="java.lang.String">
+
+  select id,province_code,city_code,region_code,begin_time,end_time,target_code,target_selected,
+  target_order,analysis_conditon,target_x,dimension_code,explain_word,analysis_dimension,result_x,result_y
+  from bsf_bm_ztfx_case_history
+  where
+  analysis_no =#{0} and target_selected is not null
+  order by target_order desc
+</select>
+
+  <insert id="insertAnalysisHistory"
+    parameterType="com.bmsoft.analysis.wjztoncase.model.WjztOnCaseHistory">
+
+    insert into bsf_bm_ztfx_case_history
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="analysisNo != null">
+        analysis_no,
+      </if>
+      <if test="analysisDimension != null">
+        analysis_dimension,
+      </if>
+      <if test="provinceCode != null">
+        province_code,
+      </if>
+      <if test="provinceName != null">
+        province_name,
+      </if>
+      <if test="cityCode != null">
+        city_code,
+      </if>
+      <if test="cityName != null">
+        city_name,
+      </if>
+      <if test="regionCode != null">
+        region_code,
+      </if>
+      <if test="regionName != null">
+        regionName,
+      </if>
+      <if test="beginTime != null">
+        begin_time,
+      </if>
+      <if test="endTime != null">
+        end_time,
+      </if>
+      <if test="targetCode != null">
+        target_code,
+      </if>
+      <if test="targetName != null">
+        target_name,
+      </if>
+      <if test="resultX != null">
+        result_x,
+      </if>
+      <if test="resultY != null">
+        result_y,
+      </if>
+      <if test="targetSelected != null">
+        target_selected,
+      </if>
+      <if test="explainWord != null">
+        explain_word,
+      </if>
+      <if test="targetOrder != null">
+        target_order,
+      </if>
+      <if test="targetX != null">
+        target_x,
+      </if>
+      <if test="analysisConditon != null">
+        analysis_conditon,
+      </if>
+      <if test="dimensionCode != null">
+        dimension_code
+      </if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="analysisNo != null">
+        #{analysisNo},
+      </if>
+      <if test="analysisDimension != null">
+        #{analysisDimension},
+      </if>
+      <if test="provinceCode != null">
+        #{provinceCode},
+      </if>
+      <if test="provinceName != null">
+        #{provinceName},
+      </if>
+      <if test="cityCode != null">
+        #{cityCode},
+      </if>
+      <if test="cityName != null">
+        #{cityName},
+      </if>
+      <if test="regionCode != null">
+        #{regionCode},
+      </if>
+      <if test="regionName != null">
+        #{regionName},
+      </if>
+      <if test="beginTime != null">
+        #{beginTime},
+      </if>
+      <if test="endTime != null">
+        #{endTime},
+      </if>
+      <if test="targetCode != null">
+        #{targetCode},
+      </if>
+      <if test="targetName != null">
+        #{targetName},
+      </if>
+      <if test="resultX != null">
+        #{resultX},
+      </if>
+      <if test="resultY != null">
+        #{resultY},
+      </if>
+      <if test="targetSelected != null">
+        #{targetSelected},
+      </if>
+      <if test="explainWord != null">
+        #{explainWord},
+      </if>
+      <if test="targetOrder != null">
+        #{targetOrder},
+      </if>
+      <if test="targetX != null">
+        #{targetX},
+      </if>
+      <if test="analysisConditon != null">
+        #{analysisConditon},
+      </if>
+      <if test="dimensionCode != null">
+        #{dimensionCode}
+      </if>
+
+    </trim>
+  </insert>
+
+
+</mapper>

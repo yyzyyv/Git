@@ -1,0 +1,61 @@
+ribbon:
+  ReadTimeout: 60000
+  ConnectTimeout: 60000
+  MaxAutoRetries: 1 #同一台实例最大重试次数,不包括首次调用
+  MaxAutoRetriesNextServer: 1 #重试负载均衡其他的实例最大重试次数,不包括首次调用
+  OkToRetryOnAllOperations: false  #是否所有操作都重试
+zuul:
+  max:
+    host:
+      connections: 500
+  host:
+    socket-timeout-millis: 60000
+    connect-timeout-millis: 60000
+  routes:
+    saascore-service:
+      path: /core/**
+      serviceId: saascore-service
+      sensitiveHeaders: "*"
+    dev-service:
+      path: /dev/**
+      serviceId: dev-service
+      sensitiveHeaders: "*"
+    customer-service:
+      path: /customer/**
+      serviceId: customer-service
+      sensitiveHeaders: "*"
+    task-service:
+      path: /task/**
+      serviceId: task-service
+      sensitiveHeaders: "*"
+    shop-service:
+      path: /shop/**
+      serviceId: shop-service
+      sensitiveHeaders: "*"
+    weapp-service:
+      path: /weapp/**
+      serviceId: weapp-service
+      sensitiveHeaders: "*"
+    console-service:
+      path: /console/**
+      serviceId: console-service
+      sensitiveHeaders: "*"
+    bus-service:
+      path: /bus/**
+      serviceId: bus-service
+      sensitiveHeaders: "*"
+    city-service:
+      path: /city/**
+      serviceId: city-service
+      sensitiveHeaders: "*"
+
+
+hystrix:
+  command:
+    default:
+      execution:
+        timeout:
+          enabled: true
+        isolation:
+          thread:
+            timeoutInMilliseconds: 60000

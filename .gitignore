@@ -1,0 +1,95 @@
+# ============================================================
+# E:\GIT 仓库根 .gitignore
+# 注意：本文件不支持行尾注释，# 只能单独占一行
+# 规则只对「尚未被 git 跟踪」的文件生效
+# ============================================================
+
+# ---------- 一、整目录排除：体积大、无版本价值 ----------
+/IDEA/
+/bak/
+/后台 jar/
+/DBeaverSpace6/
+/.metadata/
+/.idea/
+
+# 内含独立 .git，进去会变成 gitlink（空壳子模块）
+/个人工程/rap2-delos/
+
+# ---------- 二、IDE / 编辑器 ----------
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+.factorypath
+*.swp
+*.swo
+
+# ---------- 三、Java / Maven ----------
+target/
+*.class
+*.jar
+*.war
+*.ear
+hs_err_pid*
+replay_pid*
+
+# ---------- 四、前端 ----------
+node_modules/
+dist/
+.npm
+.pnpm-store/
+yarn-error.log*
+pnpm-debug.log*
+
+# ---------- 五、Python ----------
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+
+# ---------- 六、编译输出与运行产物 ----------
+bin/
+out/
+*.jsa
+
+# ---------- 七、压缩包与二进制 ----------
+*.zip
+*.7z
+*.rar
+*.tar
+*.gz
+*.dll
+*.DLL
+*.exe
+*.so
+*.dylib
+*.ttf
+*.TTF
+*.otf
+*.OTF
+*.woff
+*.woff2
+
+# ---------- 八、日志与临时文件 ----------
+*.log
+logs/
+*.tmp
+~$*
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# ---------- 九、敏感信息 ----------
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+.env
+.env.*

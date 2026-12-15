@@ -1,0 +1,744 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bmsoft.analysis.zlfx.mapper.ZlfxBqsqkMapper">
+
+	<!-- 不起诉情况 -->							<!-- 	************************************************************ -->
+	<select id="getBqsQk" parameterType="com.bmsoft.analysis.zlfx.model.ZlfxReq" resultType="java.util.LinkedHashMap">
+		select ORG_LEV${lvl}_NAME dwmc, ORG_LEV${lvl}_CODE dwbm,
+			sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE &lt;= '${endTime}' then qsRS else 0 end)  qsRsAll,  
+			sum(case when a.SAS_DATE &gt;= '${upBeginTime}' and a.SAS_DATE &lt;= '${upEndTime}' then qsRS else 0 end)  tqRsAll,  
+			sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE &lt;= '${endTime}' then qsAJS else 0 end) bqAjsAll, 
+			sum(case when a.SAS_DATE &gt;= '${upBeginTime}' and a.SAS_DATE &lt;= '${upEndTime}' then qsAJS else 0 end) tqAjsAll, 
+					sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE &lt;= '${endTime}' then BQSRS else 0 end)  bqRs, 
+			sum(case when a.SAS_DATE &gt;= '${upBeginTime}' and a.SAS_DATE &lt;= '${upEndTime}' then BQSRS else 0 end)  tqRs, 
+			sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE &lt;= '${endTime}' then BQSAJS else 0 end) bqAjs, 
+			sum(case when a.SAS_DATE &gt;= '${upBeginTime}' and a.SAS_DATE &lt;= '${upEndTime}' then BQSAJS else 0 end) tqAjs
+		FROM dm_tyyw_BQS_ajxx a  
+		inner join dim_orgnazition_qg reg on a.cbdw_bm = reg.org_lev4_code  
+		where ORG_LEV${lvl}_CODE='${dwbm}' 
+		GROUP BY ORG_LEV${lvl}_NAME,ORG_LEV${lvl}_CODE
+		ORDER BY 1
+	</select>
+	
+	<!-- 不起诉地区排名 -->
+   	<select id="getBqsDqPm" parameterType="com.bmsoft.analysis.zlfx.model.ZlfxReq" resultType="java.util.LinkedHashMap">
+	   SELECT 	org_name dwmc,org_code dwbm,${nextLvl} lvl,org_bm, bqsAJS, bqsAJSTB, bqsAJSTBZZ , bqsajsl, 
+				NVL(case when bqsajs1l_last =0 then null else ROUND(bqsajs1l/bqsajs1l_last,2)*100||'%' end,0) as bqsajsltb,
+				bqsRS, bQSRsZzB, bqsRSTB, bqsRSTBZZ, bqsrsl, 
+				NVL(case when bqsrs1l_last =0 then null else ROUND(bqsrs1l/bqsrs1l_last,2)*100||'%' end,0) as bqsrsltb
+		FROM (
+			SELECT a.org_name,a.org_code,${nextLvl},a.org_bm,a.bqsRS,a.bqsAJS,
+				NVL(CASE WHEN a.qsRS=0 THEN NULL ELSE round(a.bqsrs/a.qsrs,2)*100||'%' END,0)  as bqsrsl, 
+				NVL(CASE WHEN B.BqsRS=0 THEN NULL ELSE round(a.bqsrs/b.bQSrs,2)*100||'%' END,0)  as bQSRsZzB, 
+				NVL(CASE WHEN a.qsajS=0 THEN NULL ELSE round(a.bqsajs/a.qsajs,2)*100||'%' END,0)  as bqsajsl, 
+				NVL(CASE WHEN a.qsRS_last=0 THEN NULL ELSE round(a.bqsrs_last/a.qsrs_last,2)*100||'%' END,0)  as bqsrsl_last, 
+				NVL(CASE WHEN a.qsajS_last=0 THEN NULL ELSE round(a.bqsajs_last/a.qsajs_last,2)*100||'%' END,0)  as bqsajsl_last, 
+				NVL(CASE WHEN a.qsRS=0 THEN NULL ELSE round(a.bqsrs/a.qsrs,2)*100 END,0)  as bqsrs1l, 
+				NVL(CASE WHEN a.qsajS=0 THEN NULL ELSE round(a.bqsajs/a.qsajs,2)*100 END,0)  as bqsajs1l, 
+				NVL(CASE WHEN a.qsRS_last=0 THEN NULL ELSE round(a.bqsrs_last/a.qsrs_last,2)*100 END,0)  as bqsrs1l_last, 
+				NVL(CASE WHEN a.qsajS_last=0 THEN NULL ELSE round(a.bqsajs_last/a.qsajs_last,2)*100 END,0)  as bqsajs1l_last, 
+				NVL(case when a.bqsRS_LAST =0 then null else ROUND(a.bqsRS/a.bqsRS_LAST,2)*100||'%' end,0) as bqsRSTB, 
+				NVL(case when a.bqsRS_LAST =0 then null else ROUND((a.bqsRS-a.bqsRS_LAST)/a.bqsRS_LAST,2)*100||'%' end,0) as bqsRSTBZZ, 
+				NVL(case when a.bqsAJS_LAST =0 then null else ROUND(a.bqsAJS/a.bqsAJS_LAST,2)*100||'%' end,0) as bqsAJSTB, 
+				NVL(case when a.bqsAJS_LAST =0 then null else ROUND((a.bqsAJS-a.bqsAJS_LAST)/a.bqsAJS_LAST,2)*100||'%' end,0) as bqsAJSTBZZ 
+			FROM (
+			select  
+			 nvl(org_LEV${nextLvl}_name, '合计') org_name,
+			 nvl(org_LEV${nextLvl}_code,'1000') org_code, 
+			 ${nextLvl} ORG_LVL, 
+			 nvl(org_LEV${nextLvl}_bm,'合计')  org_bm,  
+			  sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE &lt;= '${endTime}' then qsRS else 0 end)  qsRS,  
+			 sum(case when a.SAS_DATE &gt;= '${upBeginTime}' and a.SAS_DATE &lt;= '${upEndTime}' then qsRS else 0 end)  qsRS_last, 
+			 sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE &lt;= '${endTime}' then bqsRS else 0 end)  bqsRS,  
+			 sum(case when a.SAS_DATE &gt;= '${upBeginTime}' and a.SAS_DATE &lt;= '${upEndTime}' then bqsRS else 0 end)  bqsRS_last,  
+			 sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE&lt;= '${endTime}' then qsAJS else 0 end) qsAJS, 
+			 sum(case when a.SAS_DATE &gt;= '${upBeginTime}' and a.SAS_DATE &lt;= '${upEndTime}' then qsAJS else 0 end) qsAJS_last,
+			 sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE&lt;= '${endTime}' then bqsAJS else 0 end) bqsAJS, 
+			 sum(case when a.SAS_DATE &gt;= '${upBeginTime}' and a.SAS_DATE &lt;= '${upEndTime}' then bqsAJS else 0 end) bqsAJS_last
+			 from dm_tyyw_Bqs_ajxx a  
+			 inner join dim_orgnazition_qg reg on a.cbdw_bm = reg.org_lev4_code  
+			 where ORG_LEV${lvl}_CODE='${dwbm}' 
+			 group by org_LEV${nextLvl}_code, org_LEV${nextLvl}_bm, org_LEV${nextLvl}_name  
+		)a, (
+		select 
+			'合计'  as ORG_NAME, '1000' AS ORG_CODE,  ${nextLvl} as org_lvl, '合计' AS  org_bm,  
+			sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE &lt;= '${endTime}' then qsRS else 0 end)  qsRS,  
+			sum(case when a.SAS_DATE &gt;= '${upBeginTime}' and a.SAS_DATE &lt;= '${upEndTime}' then qsRS else 0 end)  qsRS_last, 
+			sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE &lt;= '${endTime}' then bqsRS else 0 end)  bqsRS,  
+			sum(case when a.SAS_DATE &gt;= '${upBeginTime}' and a.SAS_DATE &lt;= '${upEndTime}' then bqsRS else 0 end)  bqsRS_last,  
+			sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE&lt;= '${endTime}' then qsAJS else 0 end) qsAJS, 
+			sum(case when a.SAS_DATE &gt;= '${upBeginTime}' and a.SAS_DATE &lt;= '${upEndTime}' then qsAJS else 0 end) qsAJS_last,
+			sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE&lt;= '${endTime}' then bqsAJS else 0 end) bqsAJS, 
+			sum(case when a.SAS_DATE &gt;= '${upBeginTime}' and a.SAS_DATE &lt;= '${upEndTime}' then bqsAJS else 0 end) bqsAJS_last
+		from dm_tyyw_Bqs_ajxx a  
+		inner join dim_orgnazition_qg reg on a.cbdw_bm = reg.org_lev4_code  
+		where ORG_LEV${lvl}_CODE='${dwbm}' 
+		ORDER BY 1
+		) b ORDER BY bqsRS DESC )
+		WHERE org_bm != '合计' ORDER BY bqsRS DESC
+   	</select>
+	
+	<!-- 不起诉案件流转图 -->
+   	<select id="getBqsAjlzt" parameterType="com.bmsoft.analysis.zlfx.model.ZlfxReq" resultType="java.util.LinkedHashMap">
+		SELECT 
+			NVL(ORG_LEV${lvl}_NAME, '合计') ORG_NAME,
+			NVL(ORG_LEV${lvl}_CODE,'1000') ORG_CODE, 
+			${lvl} lvl, 
+			NVL(ORG_LEV${lvl}_BM,'合计')  ORG_BM,  
+			SUM(CASE WHEN A.SAS_DATE &gt;= '${beginTime}' AND A.SAS_DATE &lt;= '${endTime}' THEN BQSRS ELSE 0 END) BQSRS,                    --不起诉人数
+			SUM(CASE WHEN A.SAS_DATE &gt;= '${beginTime}' AND A.SAS_DATE &lt;= '${endTime}' THEN BQSFYRS ELSE 0 END)  BQSFYRS,               --不起诉复议人数
+			SUM(CASE WHEN A.SAS_DATE &gt;= '${beginTime}' AND A.SAS_DATE &lt;= '${endTime}' THEN BQSFYGBYJDRS ELSE 0 END)  BQSFYGBYJDRS,     --不起诉复议改变原决定人数
+			SUM(CASE WHEN A.SAS_DATE &gt;= '${beginTime}' AND A.SAS_DATE &lt;= '${endTime}' THEN BQSFYWCYJDRS ELSE 0 END)  BQSFYWCYJDRS,     --不起诉复议维持原决定人数
+			SUM(CASE WHEN A.SAS_DATE &gt;= '${beginTime}' AND A.SAS_DATE &lt;= '${endTime}' THEN BQSFHRS ELSE 0 END)  BQSFHRS,               --不起诉复核人数
+			SUM(CASE WHEN A.SAS_DATE &gt;= '${beginTime}' AND A.SAS_DATE &lt;= '${endTime}' THEN BQSFHGBYJDRS ELSE 0 END)  BQSFHGBYJDRS,     --不起诉复核改变原决定人数
+			SUM(CASE WHEN A.SAS_DATE &gt;= '${beginTime}' AND A.SAS_DATE &lt;= '${endTime}' THEN BQSFHWCYJDRS ELSE 0 END)  BQSFHWCYJDRS      --不起诉复核维持原决定人数
+		FROM DM_TYYW_BQS_AJXX A  
+		INNER JOIN DIM_ORGNAZITION_QG REG ON A.CBDW_BM = REG.ORG_LEV4_CODE  
+		WHERE ORG_LEV${lvl}_CODE='${dwbm}' 
+		GROUP BY ORG_LEV${lvl}_CODE, ORG_LEV${lvl}_BM, ORG_LEV${lvl}_NAME 
+   	</select>
+ 
+ 	<!-- 不起诉情形（况）分布 -->
+	<select id="getBqsQkFb" parameterType="com.bmsoft.analysis.zlfx.model.ZlfxReq" resultType="java.util.LinkedHashMap">
+		SELECT ORG_NAME,ORG_CODE,${nextLvl} lvl,ORG_BM,
+			NVL(FDBQSRS,0) FDBQSRS,
+			NVL(CASE WHEN BQSRS =0 THEN NULL ELSE ROUND(FDBQSRS/BQSRS,2)*100||'%' END,0) AS FDBQSRSL,
+			NVL(FZQJQWBQSRS,0) FZQJQWBQSRS,
+			NVL(CASE WHEN BQSRS =0 THEN NULL ELSE ROUND(FZQJQWBQSRS/BQSRS,2)*100||'%' END,0) AS FZQJQWBQSRSL,
+			NVL(ZJBZBQSRS,0) ZJBZBQSRS,
+			NVL(CASE WHEN BQSRS =0 THEN NULL ELSE ROUND(ZJBZBQSRS/BQSRS,2)*100||'%' END,0) AS ZJBZBQSRSL
+		FROM (
+			SELECT  
+				NVL(ORG_LEV${lvl}_NAME, '合计') ORG_NAME,
+				NVL(ORG_LEV${lvl}_CODE,'1000') ORG_CODE, 
+				${nextLvl} ORG_LVL, 
+				NVL(ORG_LEV${lvl}_BM,'合计')  ORG_BM,  
+				SUM(CASE WHEN A.SAS_DATE &gt;= '${beginTime}' AND A.SAS_DATE &lt;= '${endTime}' THEN BQSRS ELSE 0 END) BQSRS,
+				SUM(CASE WHEN A.SAS_DATE &gt;= '${beginTime}' AND A.SAS_DATE &lt;= '${endTime}' THEN FDBQSRS ELSE 0 END) FDBQSRS,
+				SUM(CASE WHEN A.SAS_DATE &gt;= '${beginTime}' AND A.SAS_DATE &lt;= '${endTime}' THEN FZQJQWBQSRS ELSE 0 END)  FZQJQWBQSRS,  
+				SUM(CASE WHEN A.SAS_DATE &gt;= '${beginTime}' AND A.SAS_DATE &lt;= '${endTime}' THEN ZJBZBQSRS ELSE 0 END)  ZJBZBQSRS
+			FROM DM_TYYW_BQS_AJXX A  
+			INNER JOIN DIM_ORGNAZITION_QG REG ON A.CBDW_BM = REG.ORG_LEV4_CODE  
+			WHERE ORG_LEV${lvl}_CODE='${dwbm}' 
+			GROUP BY ORG_LEV${lvl}_CODE, ORG_LEV${lvl}_BM, ORG_LEV${lvl}_NAME 
+		)
+	</select>
+	
+	<!-- 不起诉趋势 -->
+   	<select id="getBqsQs" parameterType="com.bmsoft.analysis.zlfx.model.ZlfxReq" resultType="java.util.LinkedHashMap">
+		SELECT
+			NVL( CASE WHEN a.QSRS = 0 THEN NULL ELSE round( a.BQSRS / A.QSRS, 2 ) * 100 || '%' END, 0 ) AS BQSRSL,
+			org_name, org_code,	ORG_LVL, org_bm, SAS_DATE, FDBQSRS, FZQJQWBQSRS, ZJBZBQSRS, BQSRS 
+		FROM (
+			SELECT
+				nvl( org_LEV${lvl}_name, '合计' ) org_name,
+				nvl( org_LEV${lvl}_code, '1000' ) org_code,
+				2 ORG_LVL,
+				nvl( org_LEV${lvl}_bm, '合计' ) org_bm,
+				SUBSTR( SAS_DATE, 1, 7 ) SAS_DATE,
+				sum( CASE WHEN a.SAS_DATE &gt;= '${beginTime}' AND a.SAS_DATE &lt;= '${endTime}' THEN QSRS ELSE 0 END ) QSRS,
+				sum( CASE WHEN a.SAS_DATE &gt;= '${beginTime}' AND a.SAS_DATE &lt;= '${endTime}' THEN BQSRS ELSE 0 END ) BQSRS,
+				sum( CASE WHEN a.SAS_DATE &gt;= '${beginTime}' AND a.SAS_DATE &lt;= '${endTime}' THEN FDBQSRS ELSE 0 END ) FDBQSRS,
+				sum( CASE WHEN a.SAS_DATE &gt;= '${beginTime}' AND a.SAS_DATE &lt;= '${endTime}' THEN FZQJQWBQSRS ELSE 0 END ) FZQJQWBQSRS,
+				sum( CASE WHEN a.SAS_DATE &gt;= '${beginTime}' AND a.SAS_DATE &lt;= '${endTime}' THEN ZJBZBQSRS ELSE 0 END ) ZJBZBQSRS 
+			FROM 
+			dm_tyyw_BQS_ajxx a
+			INNER JOIN dim_orgnazition_qg reg ON a.cbdw_bm = reg.org_lev4_code 
+			WHERE ORG_LEV${lvl}_CODE='${dwbm}' AND a.SAS_DATE &gt;= '${beginTime}' AND a.SAS_DATE &lt;= '${endTime}' 
+			GROUP BY org_LEV${lvl}_name, org_LEV${lvl}_code, 2, org_LEV${lvl}_bm, SUBSTR( SAS_DATE, 1, 7 ) 
+			ORDER BY SAS_DATE 
+			) A
+	</select>
+	
+	<!-- 不起诉案由排名 -->
+   	<select id="getBqsAyPm" parameterType="com.bmsoft.analysis.zlfx.model.ZlfxReq" resultType="java.util.LinkedHashMap">
+		select a.mc3, a.BQSrs,
+			NVL(case when b.BQSrs=0 then null else round(a.BQSrs/b.BQSrs,2)*100||'%' end,0) as BQSZB,
+			NVL(case when a.QSRS=0 then null else round(a.BQSrs/A.QSRS,2)*100||'%' end,0) as BQSL,
+			NVL(case when a.BQSRS_LAST =0 then null else ROUND(a.BQSRS/a.BQSRS_LAST,2)*100||'%' end,0) as BQSRSTB
+		from (
+			select mc3,
+				sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE &lt;= '${endTime}' then QSRS else 0 end)  QSRS,
+				sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE &lt;= '${endTime}' then BQSRS else 0 end)  BQSRS,
+				sum(case when a.SAS_DATE &gt;= '${upBeginTime}' and a.SAS_DATE &lt;= '${upEndTime}' then BQSRS else 0 end)  BQSRS_last
+			from dm_tyyw_BQS_ajxx a  
+			inner join dim_orgnazition_qg reg on a.cbdw_bm = reg.org_lev4_code  
+			inner join dim_ay c on a.aydm=c.dm3
+			where ORG_LEV${lvl}_CODE='${dwbm}' 
+			group by mc3  
+			ORDER BY BQSRS desc
+			)a, (
+			select  
+				sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE &lt;= '${endTime}' then QSRS else 0 end)  QSRS,
+				sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE &lt;= '${endTime}' then BQSRS else 0 end)  BQSRS,
+				sum(case when a.SAS_DATE &gt;= '${upBeginTime}' and a.SAS_DATE &lt;= '${upEndTime}' then BQSRS else 0 end)  BQSRS_last
+			from dm_tyyw_BQS_ajxx a  
+			inner join dim_orgnazition_qg reg on a.cbdw_bm = reg.org_lev4_code  
+			where ORG_LEV${lvl}_CODE='${dwbm}' 
+			ORDER BY BQSRS desc)b
+   	</select>
+
+	<!-- 不起诉对比 -->
+	<select id="getBqsDb" parameterType="com.bmsoft.analysis.zlfx.model.ZlfxReq" resultType="java.util.LinkedHashMap">
+		SELECT 
+			a.org_name,a.org_code,${nextLvl} lvl,a.org_bm,a.bqsRS,a.bqsAJS,
+			NVL(CASE WHEN a.bqsRS=0 THEN NULL ELSE round(a.bqsrs/b.bqsrs,2)*100||'%' END,0)  as bqsrszb, 
+			NVL(CASE WHEN a.bqsAJS=0 THEN NULL ELSE round(a.bqsAJS/b.bqsAJS,2)*100||'%' END,0)  as bqsajszb, 
+			NVL(CASE WHEN a.qsRS=0 THEN NULL ELSE round(a.bqsrs/a.qsrs,2)*100||'%' END,0)  as bqsrsl, 
+			NVL(CASE WHEN a.qsajS=0 THEN NULL ELSE round(a.bqsajs/a.qsajs,2)*100||'%' END,0)  as bqsajsl, 
+			NVL(case when a.bqsRS_LAST =0 then null else ROUND(a.bqsRS/a.bqsRS_LAST,2)*100||'%' end,0) as bqsRSTB, 
+			NVL(case when a.bqsRS_LAST =0 then null else ROUND((a.bqsRS-a.bqsRS_LAST)/a.bqsRS_LAST,2)*100||'%' end,0) as bqsRSTBZZ, 
+			NVL(case when a.bqsAJS_LAST =0 then null else ROUND(a.bqsAJS/a.bqsAJS_LAST,2)*100||'%' end,0) as bqsAJSTB, 
+			NVL(case when a.bqsAJS_LAST =0 then null else ROUND((a.bqsAJS-a.bqsAJS_LAST)/a.bqsAJS_LAST,2)*100||'%' end,0) as bqsAJSTBZZ 
+		FROM (
+			select  
+				nvl(org_LEV${nextLvl}_name, '合计') org_name,
+				nvl(org_LEV${nextLvl}_code,'1000') org_code, 
+				${nextLvl} ORG_LVL, 
+				nvl(org_LEV${nextLvl}_bm,'合计')  org_bm,  
+				sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE &lt;= '${endTime}' then qsRS else 0 end)  qsRS,  
+				sum(case when a.SAS_DATE &gt;= '${upBeginTime}' and a.SAS_DATE &lt;= '${upEndTime}' then qsRS else 0 end)  qsRS_last, 
+				sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE &lt;= '${endTime}' then bqsRS else 0 end)  bqsRS,  
+				sum(case when a.SAS_DATE &gt;= '${upBeginTime}' and a.SAS_DATE &lt;= '${upEndTime}' then bqsRS else 0 end)  bqsRS_last,  
+				sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE&lt;= '${endTime}' then qsAJS else 0 end) qsAJS, 
+				sum(case when a.SAS_DATE &gt;= '${upBeginTime}' and a.SAS_DATE &lt;= '${upEndTime}' then qsAJS else 0 end) qsAJS_last,
+				sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE&lt;= '${endTime}' then bqsAJS else 0 end) bqsAJS, 
+				sum(case when a.SAS_DATE &gt;= '${upBeginTime}' and a.SAS_DATE &lt;= '${upEndTime}' then bqsAJS else 0 end) bqsAJS_last
+			from dm_tyyw_Bqs_ajxx a  
+			inner join dim_orgnazition_qg reg on a.cbdw_bm = reg.org_lev4_code  
+			where ORG_LEV${lvl}_CODE='${dwbm}' 
+			group by org_LEV${nextLvl}_code, org_LEV${nextLvl}_bm, org_LEV${nextLvl}_name  
+		)a, (
+			select 
+				'合计'  as ORG_NAME,
+				'1000' AS ORG_CODE, 
+				${nextLvl} as org_lvl,  
+				'合计' AS  org_bm,  
+				sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE &lt;= '${endTime}' then qsRS else 0 end)  qsRS,  
+				sum(case when a.SAS_DATE &gt;= '${upBeginTime}' and a.SAS_DATE &lt;= '${upEndTime}' then qsRS else 0 end)  qsRS_last, 
+				sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE &lt;= '${endTime}' then bqsRS else 0 end)  bqsRS,  
+				sum(case when a.SAS_DATE &gt;= '${upBeginTime}' and a.SAS_DATE &lt;= '${upEndTime}' then bqsRS else 0 end)  bqsRS_last,  
+				sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE&lt;= '${endTime}' then qsAJS else 0 end) qsAJS, 
+				sum(case when a.SAS_DATE &gt;= '${upBeginTime}' and a.SAS_DATE &lt;= '${upEndTime}' then qsAJS else 0 end) qsAJS_last,
+				sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE&lt;= '${endTime}' then bqsAJS else 0 end) bqsAJS, 
+				sum(case when a.SAS_DATE &gt;= '${upBeginTime}' and a.SAS_DATE &lt;= '${upEndTime}' then bqsAJS else 0 end) bqsAJS_last
+			from dm_tyyw_Bqs_ajxx a  
+			inner join dim_orgnazition_qg reg on a.cbdw_bm = reg.org_lev4_code  
+			where ORG_LEV${lvl}_CODE='${dwbm}' 
+		)b 
+		where a.org_CODE='370100'
+	 </select>
+ 	
+	<!-- 不起诉复核情况 -->
+   	<select id="getBqsFhQk" parameterType="com.bmsoft.analysis.zlfx.model.ZlfxReq" resultType="java.util.LinkedHashMap">
+		SELECT org_name dwmc,org_code dwbm,${nextLvl} lvl,org_bm, bqsFHAJS, bqsFHAJSTB, bqsFHAJSTBZZ , bqsFHAJsl, 
+			NVL(case when bqsFHAJs1l_last =0 then null else ROUND(bqsFHAJs1l/bqsFHAJs1l_last,2)*100||'%' end,0) as bqsFHAJsltb,
+			bqsFHRS, bQSZB, bqsFHRSTB, bqsFHRSTBZZ, bqsFHRSl, 
+			NVL(case when bqsFHRS1l_last =0 then null else ROUND(bqsFHRS1l/bqsFHRS1l_last,2)*100||'%' end,0) as bqsFHRSltb
+		FROM (
+			SELECT a.org_name,a.org_code,${nextLvl} lvl,a.org_bm,a.bqsFHRS,a.bqsFHAJS,
+				NVL(CASE WHEN a.BqsRS=0 THEN NULL ELSE round(a.bqsFHRS/a.BqsRS,2)*100||'%' END,0)  as bqsFHRSl, 
+				NVL(CASE WHEN B.bqsFHRS=0 THEN NULL ELSE round(a.bqsFHRS/b.bqsFHRS,2)*100||'%' END,0)  as bQSZB, 
+				NVL(CASE WHEN a.BqsAJS=0 THEN NULL ELSE round(a.bqsFHAJs/a.BqsAJS,2)*100||'%' END,0)  as bqsFHAJsl, 
+				NVL(CASE WHEN a.BqsRS_last=0 THEN NULL ELSE round(a.bqsFHRS_last/a.BqsRS_last,2)*100||'%' END,0)  as bqsFHRSl_last, 
+				NVL(CASE WHEN a.BqsAJS_last=0 THEN NULL ELSE round(a.bqsFHAJs_last/a.BqsAJS_last,2)*100||'%' END,0)  as bqsFHAJsl_last, 
+				NVL(CASE WHEN a.BqsRS=0 THEN NULL ELSE round(a.bqsFHRS/a.BqsRS,2)*100 END,0)  as bqsFHRS1l, 
+				NVL(CASE WHEN a.BqsAJS=0 THEN NULL ELSE round(a.bqsFHAJs/a.BqsAJS,2)*100 END,0)  as bqsFHAJs1l, 
+				NVL(CASE WHEN a.BqsRS_last=0 THEN NULL ELSE round(a.bqsFHRS_last/a.BqsRS_last,2)*100 END,0)  as bqsFHRS1l_last, 
+				NVL(CASE WHEN a.BqsAJS_last=0 THEN NULL ELSE round(a.bqsFHAJs_last/a.BqsAJS_last,2)*100 END,0)  as bqsFHAJs1l_last, 
+				NVL(case when a.bqsFHRS_LAST =0 then null else ROUND(a.bqsFHRS/a.bqsFHRS_LAST,2)*100||'%' end,0) as bqsFHRSTB, 
+				NVL(case when a.bqsFHRS_LAST =0 then null else ROUND((a.bqsFHRS-a.bqsFHRS_LAST)/a.bqsFHRS_LAST,2)*100||'%' end,0) as bqsFHRSTBZZ, 
+				NVL(case when a.bqsFHAJS_LAST =0 then null else ROUND(a.bqsFHAJS/a.bqsFHAJS_LAST,2)*100||'%' end,0) as bqsFHAJSTB, 
+				NVL(case when a.bqsFHAJS_LAST =0 then null else ROUND((a.bqsFHAJS-a.bqsFHAJS_LAST)/a.bqsFHAJS_LAST,2)*100||'%' end,0) as bqsFHAJSTBZZ 
+			FROM (
+				select  
+					nvl(org_LEV${nextLvl}_name, '合计') org_name,
+					nvl(org_LEV${nextLvl}_code,'1000') org_code, 
+					${nextLvl} ORG_LVL, 
+					nvl(org_LEV${nextLvl}_bm,'合计')  org_bm,  
+					sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE &lt;= '${endTime}' then BqsRS else 0 end)  BqsRS,  
+					sum(case when a.SAS_DATE &gt;= '${upBeginTime}' and a.SAS_DATE &lt;= '${upEndTime}' then BqsRS else 0 end)  BqsRS_last, 
+					sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE &lt;= '${endTime}' then bqsFHRS else 0 end)  bqsFHRS,  
+					sum(case when a.SAS_DATE &gt;= '${upBeginTime}' and a.SAS_DATE &lt;= '${upEndTime}' then bqsFHRS else 0 end)  bqsFHRS_last,  
+					sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE&lt;= '${endTime}' then BqsAJS else 0 end) BqsAJS, 
+					sum(case when a.SAS_DATE &gt;= '${upBeginTime}' and a.SAS_DATE &lt;= '${upEndTime}' then BqsAJS else 0 end) BqsAJS_last,
+					sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE&lt;= '${endTime}' then bqsFHAJS else 0 end) bqsFHAJS, 
+					sum(case when a.SAS_DATE &gt;= '${upBeginTime}' and a.SAS_DATE &lt;= '${upEndTime}' then bqsFHAJS else 0 end) bqsFHAJS_last
+				from dm_tyyw_Bqs_ajxx a  
+				inner join dim_orgnazition_qg reg on a.cbdw_bm = reg.org_lev4_code  
+				where ORG_LEV${lvl}_CODE='${dwbm}' 
+				group by org_LEV${nextLvl}_code, org_LEV${nextLvl}_bm, org_LEV${nextLvl}_name  
+			)a, (
+				select  '合计'  as ORG_NAME, '1000' AS ORG_CODE,  ${nextLvl} as org_lvl, '合计' AS  org_bm,  
+					sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE &lt;= '${endTime}' then BqsRS else 0 end)  BqsRS,  
+					sum(case when a.SAS_DATE &gt;= '${upBeginTime}' and a.SAS_DATE &lt;= '${upEndTime}' then BqsRS else 0 end)  BqsRS_last, 
+					sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE &lt;= '${endTime}' then bqsFHRS else 0 end)  bqsFHRS,  
+					sum(case when a.SAS_DATE &gt;= '${upBeginTime}' and a.SAS_DATE &lt;= '${upEndTime}' then bqsFHRS else 0 end)  bqsFHRS_last,  
+					sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE&lt;= '${endTime}' then BqsAJS else 0 end) BqsAJS, 
+					sum(case when a.SAS_DATE &gt;= '${upBeginTime}' and a.SAS_DATE &lt;= '${upEndTime}' then BqsAJS else 0 end) BqsAJS_last,
+					sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE&lt;= '${endTime}' then bqsFHAJS else 0 end) bqsFHAJS, 
+					sum(case when a.SAS_DATE &gt;= '${upBeginTime}' and a.SAS_DATE &lt;= '${upEndTime}' then bqsFHAJS else 0 end) bqsFHAJS_last
+				from dm_tyyw_Bqs_ajxx a  
+				inner join dim_orgnazition_qg reg on a.cbdw_bm = reg.org_lev4_code  
+				where ORG_LEV${lvl}_CODE='${dwbm}' 
+				ORDER BY 1
+			) b ORDER BY bqsFHRS DESC
+		) WHERE org_bm = '合计' ORDER BY bqsFHRS DESC
+	</select>
+ 
+	<!-- 不起诉复核地区排名 -->
+   	<select id="getBqsFhDqPm" parameterType="com.bmsoft.analysis.zlfx.model.ZlfxReq" resultType="java.util.LinkedHashMap">
+		SELECT org_name dwmc,org_code dwbm,${nextLvl} lvl,org_bm, bqsFHAJS, bqsFHAJSTB, bqsFHAJSTBZZ , bqsFHAJsl, 
+			NVL(case when bqsFHAJs1l_last =0 then null else ROUND(bqsFHAJs1l/bqsFHAJs1l_last,2)*100||'%' end,0) as bqsFHAJsltb,
+			bqsFHRS, bQSZB, bqsFHRSTB, bqsFHRSTBZZ, bqsFHRSl, 
+			NVL(case when bqsFHRS1l_last =0 then null else ROUND(bqsFHRS1l/bqsFHRS1l_last,2)*100||'%' end,0) as bqsFHRSltb
+		FROM (
+			SELECT a.org_name,a.org_code,${nextLvl} lvl,a.org_bm,a.bqsFHRS,a.bqsFHAJS,
+				NVL(CASE WHEN a.BqsRS=0 THEN NULL ELSE round(a.bqsFHRS/a.BqsRS,2)*100||'%' END,0)  as bqsFHRSl, 
+				NVL(CASE WHEN B.bqsFHRS=0 THEN NULL ELSE round(a.bqsFHRS/b.bqsFHRS,2)*100||'%' END,0)  as bQSZB, 
+				NVL(CASE WHEN a.BqsAJS=0 THEN NULL ELSE round(a.bqsFHAJs/a.BqsAJS,2)*100||'%' END,0)  as bqsFHAJsl, 
+				NVL(CASE WHEN a.BqsRS_last=0 THEN NULL ELSE round(a.bqsFHRS_last/a.BqsRS_last,2)*100||'%' END,0)  as bqsFHRSl_last, 
+				NVL(CASE WHEN a.BqsAJS_last=0 THEN NULL ELSE round(a.bqsFHAJs_last/a.BqsAJS_last,2)*100||'%' END,0)  as bqsFHAJsl_last, 
+				NVL(CASE WHEN a.BqsRS=0 THEN NULL ELSE round(a.bqsFHRS/a.BqsRS,2)*100 END,0)  as bqsFHRS1l, 
+				NVL(CASE WHEN a.BqsAJS=0 THEN NULL ELSE round(a.bqsFHAJs/a.BqsAJS,2)*100 END,0)  as bqsFHAJs1l, 
+				NVL(CASE WHEN a.BqsRS_last=0 THEN NULL ELSE round(a.bqsFHRS_last/a.BqsRS_last,2)*100 END,0)  as bqsFHRS1l_last, 
+				NVL(CASE WHEN a.BqsAJS_last=0 THEN NULL ELSE round(a.bqsFHAJs_last/a.BqsAJS_last,2)*100 END,0)  as bqsFHAJs1l_last, 
+				NVL(case when a.bqsFHRS_LAST =0 then null else ROUND(a.bqsFHRS/a.bqsFHRS_LAST,2)*100||'%' end,0) as bqsFHRSTB, 
+				NVL(case when a.bqsFHRS_LAST =0 then null else ROUND((a.bqsFHRS-a.bqsFHRS_LAST)/a.bqsFHRS_LAST,2)*100||'%' end,0) as bqsFHRSTBZZ, 
+				NVL(case when a.bqsFHAJS_LAST =0 then null else ROUND(a.bqsFHAJS/a.bqsFHAJS_LAST,2)*100||'%' end,0) as bqsFHAJSTB, 
+				NVL(case when a.bqsFHAJS_LAST =0 then null else ROUND((a.bqsFHAJS-a.bqsFHAJS_LAST)/a.bqsFHAJS_LAST,2)*100||'%' end,0) as bqsFHAJSTBZZ 
+			FROM (
+				select  
+					nvl(org_LEV${nextLvl}_name, '合计') org_name,
+					nvl(org_LEV${nextLvl}_code,'1000') org_code, 
+					${nextLvl} ORG_LVL, 
+					nvl(org_LEV${nextLvl}_bm,'合计')  org_bm,  
+					sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE &lt;= '${endTime}' then BqsRS else 0 end)  BqsRS,  
+					sum(case when a.SAS_DATE &gt;= '${upBeginTime}' and a.SAS_DATE &lt;= '${upEndTime}' then BqsRS else 0 end)  BqsRS_last, 
+					sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE &lt;= '${endTime}' then bqsFHRS else 0 end)  bqsFHRS,  
+					sum(case when a.SAS_DATE &gt;= '${upBeginTime}' and a.SAS_DATE &lt;= '${upEndTime}' then bqsFHRS else 0 end)  bqsFHRS_last,  
+					sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE&lt;= '${endTime}' then BqsAJS else 0 end) BqsAJS, 
+					sum(case when a.SAS_DATE &gt;= '${upBeginTime}' and a.SAS_DATE &lt;= '${upEndTime}' then BqsAJS else 0 end) BqsAJS_last,
+					sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE&lt;= '${endTime}' then bqsFHAJS else 0 end) bqsFHAJS, 
+					sum(case when a.SAS_DATE &gt;= '${upBeginTime}' and a.SAS_DATE &lt;= '${upEndTime}' then bqsFHAJS else 0 end) bqsFHAJS_last
+				from dm_tyyw_Bqs_ajxx a  
+				inner join dim_orgnazition_qg reg on a.cbdw_bm = reg.org_lev4_code  
+				where ORG_LEV${lvl}_CODE='${dwbm}' 
+				group by org_LEV${nextLvl}_code, org_LEV${nextLvl}_bm, org_LEV${nextLvl}_name  
+			)a, (
+				select  '合计'  as ORG_NAME, '1000' AS ORG_CODE,  ${nextLvl} as org_lvl, '合计' AS  org_bm,  
+					sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE &lt;= '${endTime}' then BqsRS else 0 end)  BqsRS,  
+					sum(case when a.SAS_DATE &gt;= '${upBeginTime}' and a.SAS_DATE &lt;= '${upEndTime}' then BqsRS else 0 end)  BqsRS_last, 
+					sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE &lt;= '${endTime}' then bqsFHRS else 0 end)  bqsFHRS,  
+					sum(case when a.SAS_DATE &gt;= '${upBeginTime}' and a.SAS_DATE &lt;= '${upEndTime}' then bqsFHRS else 0 end)  bqsFHRS_last,  
+					sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE&lt;= '${endTime}' then BqsAJS else 0 end) BqsAJS, 
+					sum(case when a.SAS_DATE &gt;= '${upBeginTime}' and a.SAS_DATE &lt;= '${upEndTime}' then BqsAJS else 0 end) BqsAJS_last,
+					sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE&lt;= '${endTime}' then bqsFHAJS else 0 end) bqsFHAJS, 
+					sum(case when a.SAS_DATE &gt;= '${upBeginTime}' and a.SAS_DATE &lt;= '${upEndTime}' then bqsFHAJS else 0 end) bqsFHAJS_last
+				from dm_tyyw_Bqs_ajxx a  
+				inner join dim_orgnazition_qg reg on a.cbdw_bm = reg.org_lev4_code  
+				where ORG_LEV${lvl}_CODE='${dwbm}' 
+				ORDER BY 1
+			) b ORDER BY bqsFHRS DESC
+		) WHERE org_bm = '合计' ORDER BY bqsFHRS DESC
+	</select>
+	
+	<!-- 不起诉复核案由排名 -->
+   	<select id="getBqsFhAyPm" parameterType="com.bmsoft.analysis.zlfx.model.ZlfxReq" resultType="java.util.LinkedHashMap">
+		select a.mc3,
+			NVL(a.bqsFHrs,0)bqsFHrs,
+			NVL(case when b.bqsFHrs=0 then null else round(a.bqsFHrs/b.bqsFHrs,2)*100||'%' end,0) as bqsFHZB,
+			NVL(case when A.BQSRS=0 then null else round(a.bqsFHrs/A.BQSRS,2)*100||'%' end,0) as bqsFHL,
+			NVL(case when a.bqsFHRS_LAST =0 then null else ROUND(a.bqsFHRS/a.bqsFHRS_LAST,2)*100||'%' end,0) as bqsFHRSTB
+		from (
+			select mc3,
+				sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE &lt;= '${endTime}' then BQSRS else 0 end)  BQSRS,
+				sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE &lt;= '${endTime}' then bqsFHRS else 0 end)  bqsFHRS,
+				sum(case when a.SAS_DATE &gt;= '${upBeginTime}' and a.SAS_DATE &lt;= '${upEndTime}' then bqsFHRS else 0 end)  bqsFHRS_last
+			from dm_tyyw_BQS_ajxx a  
+			inner join dim_orgnazition_qg reg on a.cbdw_bm = reg.org_lev4_code  
+			inner join dim_ay c on a.aydm=c.dm3
+			where ORG_LEV${lvl}_CODE='${dwbm}' 
+			group by mc3  
+			ORDER BY bqsFHRS desc
+			)a, (
+			select  
+				sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE &lt;= '${endTime}' then BQSRS else 0 end)  BQSRS,
+				sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE &lt;= '${endTime}' then bqsFHRS else 0 end)  bqsFHRS,
+				sum(case when a.SAS_DATE &gt;= '${upBeginTime}' and a.SAS_DATE &lt;= '${upEndTime}' then bqsFHRS else 0 end)  bqsFHRS_last
+			from dm_tyyw_BQS_ajxx a  
+			inner join dim_orgnazition_qg reg on a.cbdw_bm = reg.org_lev4_code  
+			where ORG_LEV${lvl}_CODE='${dwbm}' 
+			ORDER BY bqsFHRS desc
+			)b
+	</select>
+	<!-- 不起诉复核结果分布 -->
+   	<select id="getBqsFhQkFb" parameterType="com.bmsoft.analysis.zlfx.model.ZlfxReq" resultType="java.util.LinkedHashMap">
+		SELECT ORG_NAME,ORG_CODE,${nextLvl} lvl,ORG_BM, bqsFHwcyjdrS, bqsFHgbyjdrS,
+			NVL(CASE WHEN bqsFHrS =0 THEN NULL ELSE ROUND(bqsFHwcyjdrS/bqsFHrS,2)*100||'%' END,0) AS bqsFHwcyjdrSL,
+			NVL(CASE WHEN bqsFHrS =0 THEN NULL ELSE ROUND(bqsFHgbyjdrS/bqsFHrS,2)*100||'%' END,0) AS bqsFHgbyjdrSL
+		FROM (
+			SELECT  
+				NVL(ORG_LEV${lvl}_NAME, '合计') ORG_NAME,
+				NVL(ORG_LEV${lvl}_CODE,'1000') ORG_CODE, 
+				${nextLvl} ORG_LVL, 
+				NVL(ORG_LEV${lvl}_BM,'合计')  ORG_BM,  
+				SUM(CASE WHEN A.SAS_DATE &gt;= '${beginTime}' AND A.SAS_DATE &lt;= '${endTime}' THEN bqsFHrS ELSE 0 END) bqsFHrS,
+				SUM(CASE WHEN A.SAS_DATE &gt;= '${beginTime}' AND A.SAS_DATE &lt;= '${endTime}' THEN bqsFHwcyjdrS ELSE 0 END) bqsFHwcyjdrS,
+				SUM(CASE WHEN A.SAS_DATE &gt;= '${beginTime}' AND A.SAS_DATE &lt;= '${endTime}' THEN bqsFHgbyjdrS ELSE 0 END) bqsFHgbyjdrS
+			FROM DM_TYYW_BQS_AJXX A  
+			INNER JOIN DIM_ORGNAZITION_QG REG ON A.CBDW_BM = REG.ORG_LEV4_CODE  
+			WHERE ORG_LEV${lvl}_CODE='${dwbm}' 
+			GROUP BY ORG_LEV${lvl}_CODE, ORG_LEV${lvl}_BM, ORG_LEV${lvl}_NAME 
+			)
+		) a
+	</select>
+	<!-- 不起诉复核情形分布 -->
+   	<select id="getBqsFhQxFb" parameterType="com.bmsoft.analysis.zlfx.model.ZlfxReq" resultType="java.util.LinkedHashMap">
+		SELECT ORG_NAME,ORG_CODE,${nextLvl} lvl,ORG_BM, bqsFHwcyjdrS, bqsFHgbyjdrS,
+			NVL(CASE WHEN bqsFHrS =0 THEN NULL ELSE ROUND(bqsFHwcyjdrS/bqsFHrS,2)*100||'%' END,0) AS bqsFHwcyjdrSL,
+			NVL(CASE WHEN bqsFHrS =0 THEN NULL ELSE ROUND(bqsFHgbyjdrS/bqsFHrS,2)*100||'%' END,0) AS bqsFHgbyjdrSL
+		FROM (
+		SELECT  
+			NVL(ORG_LEV${lvl}_NAME, '合计') ORG_NAME,
+			NVL(ORG_LEV${lvl}_CODE,'1000') ORG_CODE, 
+			2 ORG_LVL, 
+			NVL(ORG_LEV${lvl}_BM,'合计')  ORG_BM,  
+			SUM(CASE WHEN A.SAS_DATE &gt;= '${beginTime}' AND A.SAS_DATE &lt;= '${endTime}' THEN bqsFHrS ELSE 0 END) bqsFHrS,
+			SUM(CASE WHEN A.SAS_DATE &gt;= '${beginTime}' AND A.SAS_DATE &lt;= '${endTime}' THEN bqsFHwcyjdrS ELSE 0 END) bqsFHwcyjdrS,
+			SUM(CASE WHEN A.SAS_DATE &gt;= '${beginTime}' AND A.SAS_DATE &lt;= '${endTime}' THEN bqsFHgbyjdrS ELSE 0 END) bqsFHgbyjdrS
+		FROM DM_TYYW_BQS_AJXX A  
+		INNER JOIN DIM_ORGNAZITION_QG REG ON A.CBDW_BM = REG.ORG_LEV4_CODE  
+		WHERE ORG_LEV${lvl}_CODE='${dwbm}' 
+		GROUP BY ORG_LEV${lvl}_CODE, ORG_LEV${lvl}_BM, ORG_LEV${lvl}_NAME 
+		)
+	</select>
+
+	<!-- 不起诉复核趋势 -->
+   	<select id="getBqsFhQs" parameterType="com.bmsoft.analysis.zlfx.model.ZlfxReq" resultType="java.util.LinkedHashMap">
+		SELECT 
+			SUBSTR( SAS_DATE, 1, 7 ) SAS_DATE,
+			sum( CASE WHEN a.SAS_DATE &gt;= '${beginTime}' AND a.SAS_DATE &lt;= '${endTime}' THEN BQSRS ELSE 0 END ) BQSRS,
+			sum( CASE WHEN a.SAS_DATE &gt;= '${beginTime}' AND a.SAS_DATE &lt;= '${endTime}' THEN bqsFHRS ELSE 0 END ) bqsFHRS ,
+			'${dwbm}'  dwbm
+		FROM
+			dm_tyyw_BQS_ajxx a
+			INNER JOIN dim_orgnazition_qg reg ON a.cbdw_bm = reg.org_lev4_code 
+		WHERE
+			ORG_LEV${lvl}_CODE='${dwbm}' 
+			AND a.SAS_DATE &gt;= '${beginTime}' 
+			AND a.SAS_DATE &lt;= '${endTime}' 
+		GROUP BY
+			SUBSTR( SAS_DATE, 1, 7 ) 
+		ORDER BY 1
+	 </select>
+ 
+	<!-- 不起诉复议情况 -->
+   	<select id="getBqsFyQk" parameterType="com.bmsoft.analysis.zlfx.model.ZlfxReq" resultType="java.util.LinkedHashMap">
+		SELECT 
+			org_name,org_code,${nextLvl} lvl,org_bm, bqsFYAJS, bqsFYAJSTB, bqsFYAJSTBZZ , bqsFYAJsl, 
+			NVL(case when bqsFYAJs1l_last =0 then null else ROUND(bqsFYAJs1l/bqsFYAJs1l_last,2)*100||'%' end,0) as bqsFYAJsltb,
+			bqsFYRS, bQSZB, bqsFYRSTB, bqsFYRSTBZZ, bqsFYRSl, 
+			NVL(case when bqsFYRS1l_last =0 then null else ROUND(bqsFYRS1l/bqsFYRS1l_last,2)*100||'%' end,0) as bqsFYRSltb
+		FROM (
+			SELECT a.org_name,a.org_code,${nextLvl},a.org_bm,a.bqsFYRS,a.bqsFYAJS,
+				NVL(CASE WHEN a.BqsRS=0 THEN NULL ELSE round(a.bqsFYRS/a.BqsRS,2)*100||'%' END,0)  as bqsFYRSl, 
+				NVL(CASE WHEN B.bqsFYRS=0 THEN NULL ELSE round(a.bqsFYRS/b.bqsFYRS,2)*100||'%' END,0)  as bQSZB, 
+				NVL(CASE WHEN a.BqsAJS=0 THEN NULL ELSE round(a.bqsFYAJs/a.BqsAJS,2)*100||'%' END,0)  as bqsFYAJsl, 
+				NVL(CASE WHEN a.BqsRS_last=0 THEN NULL ELSE round(a.bqsFYRS_last/a.BqsRS_last,2)*100||'%' END,0)  as bqsFYRSl_last, 
+				NVL(CASE WHEN a.BqsAJS_last=0 THEN NULL ELSE round(a.bqsFYAJs_last/a.BqsAJS_last,2)*100||'%' END,0)  as bqsFYAJsl_last, 
+				NVL(CASE WHEN a.BqsRS=0 THEN NULL ELSE round(a.bqsFYRS/a.BqsRS,2)*100 END,0)  as bqsFYRS1l, 
+				NVL(CASE WHEN a.BqsAJS=0 THEN NULL ELSE round(a.bqsFYAJs/a.BqsAJS,2)*100 END,0)  as bqsFYAJs1l, 
+				NVL(CASE WHEN a.BqsRS_last=0 THEN NULL ELSE round(a.bqsFYRS_last/a.BqsRS_last,2)*100 END,0)  as bqsFYRS1l_last, 
+				NVL(CASE WHEN a.BqsAJS_last=0 THEN NULL ELSE round(a.bqsFYAJs_last/a.BqsAJS_last,2)*100 END,0)  as bqsFYAJs1l_last, 
+				NVL(case when a.bqsFYRS_LAST =0 then null else ROUND(a.bqsFYRS/a.bqsFYRS_LAST,2)*100||'%' end,0) as bqsFYRSTB, 
+				NVL(case when a.bqsFYRS_LAST =0 then null else ROUND((a.bqsFYRS-a.bqsFYRS_LAST)/a.bqsFYRS_LAST,2)*100||'%' end,0) as bqsFYRSTBZZ, 
+				NVL(case when a.bqsFYAJS_LAST =0 then null else ROUND(a.bqsFYAJS/a.bqsFYAJS_LAST,2)*100||'%' end,0) as bqsFYAJSTB, 
+				NVL(case when a.bqsFYAJS_LAST =0 then null else ROUND((a.bqsFYAJS-a.bqsFYAJS_LAST)/a.bqsFYAJS_LAST,2)*100||'%' end,0) as bqsFYAJSTBZZ 
+			FROM (
+				select  
+				 	nvl(org_LEV${nextLvl}_name, '合计') org_name,
+				 	nvl(org_LEV${nextLvl}_code,'1000') org_code, 
+				 	${nextLvl} ORG_LVL, 
+					nvl(org_LEV${nextLvl}_bm,'合计')  org_bm,  
+					sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE &lt;= '${endTime}' then BqsRS else 0 end)  BqsRS,  
+					sum(case when a.SAS_DATE &gt;= '${upBeginTime}' and a.SAS_DATE &lt;= '${upEndTime}' then BqsRS else 0 end)  BqsRS_last, 
+					sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE &lt;= '${endTime}' then bqsFYRS else 0 end)  bqsFYRS,  
+					sum(case when a.SAS_DATE &gt;= '${upBeginTime}' and a.SAS_DATE &lt;= '${upEndTime}' then bqsFYRS else 0 end)  bqsFYRS_last,  
+					sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE&lt;= '${endTime}' then BqsAJS else 0 end) BqsAJS, 
+					sum(case when a.SAS_DATE &gt;= '${upBeginTime}' and a.SAS_DATE &lt;= '${upEndTime}' then BqsAJS else 0 end) BqsAJS_last,
+					sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE&lt;= '${endTime}' then bqsFYAJS else 0 end) bqsFYAJS, 
+					sum(case when a.SAS_DATE &gt;= '${upBeginTime}' and a.SAS_DATE &lt;= '${upEndTime}' then bqsFYAJS else 0 end) bqsFYAJS_last
+				from dm_tyyw_Bqs_ajxx a  
+				inner join dim_orgnazition_qg reg on a.cbdw_bm = reg.org_lev4_code  
+				where ORG_LEV${lvl}_CODE='${dwbm}' 
+				group by org_LEV${nextLvl}_code, org_LEV${nextLvl}_bm, org_LEV${nextLvl}_name  
+			)a, (
+				select 
+					'合计'  as ORG_NAME,
+					'1000' AS ORG_CODE, 
+					${nextLvl} as org_lvl,  
+					'合计' AS  org_bm,  
+					sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE &lt;= '${endTime}' then BqsRS else 0 end)  BqsRS,  
+					sum(case when a.SAS_DATE &gt;= '${upBeginTime}' and a.SAS_DATE &lt;= '${upEndTime}' then BqsRS else 0 end)  BqsRS_last, 
+					sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE &lt;= '${endTime}' then bqsFYRS else 0 end)  bqsFYRS,  
+					sum(case when a.SAS_DATE &gt;= '${upBeginTime}' and a.SAS_DATE &lt;= '${upEndTime}' then bqsFYRS else 0 end)  bqsFYRS_last,  
+					sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE&lt;= '${endTime}' then BqsAJS else 0 end) BqsAJS, 
+					sum(case when a.SAS_DATE &gt;= '${upBeginTime}' and a.SAS_DATE &lt;= '${upEndTime}' then BqsAJS else 0 end) BqsAJS_last,
+					sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE&lt;= '${endTime}' then bqsFYAJS else 0 end) bqsFYAJS, 
+					sum(case when a.SAS_DATE &gt;= '${upBeginTime}' and a.SAS_DATE &lt;= '${upEndTime}' then bqsFYAJS else 0 end) bqsFYAJS_last
+				from dm_tyyw_Bqs_ajxx a  
+				inner join dim_orgnazition_qg reg on a.cbdw_bm = reg.org_lev4_code  
+				where ORG_LEV${lvl}_CODE='${dwbm}' 
+				ORDER BY 1
+			) b ORDER BY bqsFYRS DESC )
+		WHERE org_bm = '合计' ORDER BY bqsFYRS DESC
+	</select>
+	
+	<!-- 不起诉复议地区排名-->
+   	<select id="getBqsFyDqPm" parameterType="com.bmsoft.analysis.zlfx.model.ZlfxReq" resultType="java.util.LinkedHashMap">
+		SELECT 
+			org_name,org_code,${nextLvl} lvl,org_bm, bqsFYAJS, bqsFYAJSTB, bqsFYAJSTBZZ , bqsFYAJsl, 
+			NVL(case when bqsFYAJs1l_last =0 then null else ROUND(bqsFYAJs1l/bqsFYAJs1l_last,2)*100||'%' end,0) as bqsFYAJsltb,
+			bqsFYRS, bQSZB, bqsFYRSTB, bqsFYRSTBZZ, bqsFYRSl, 
+			NVL(case when bqsFYRS1l_last =0 then null else ROUND(bqsFYRS1l/bqsFYRS1l_last,2)*100||'%' end,0) as bqsFYRSltb
+		FROM (
+			SELECT a.org_name,a.org_code,${nextLvl},a.org_bm,a.bqsFYRS,a.bqsFYAJS,
+				NVL(CASE WHEN a.BqsRS=0 THEN NULL ELSE round(a.bqsFYRS/a.BqsRS,2)*100||'%' END,0)  as bqsFYRSl, 
+				NVL(CASE WHEN B.bqsFYRS=0 THEN NULL ELSE round(a.bqsFYRS/b.bqsFYRS,2)*100||'%' END,0)  as bQSZB, 
+				NVL(CASE WHEN a.BqsAJS=0 THEN NULL ELSE round(a.bqsFYAJs/a.BqsAJS,2)*100||'%' END,0)  as bqsFYAJsl, 
+				NVL(CASE WHEN a.BqsRS_last=0 THEN NULL ELSE round(a.bqsFYRS_last/a.BqsRS_last,2)*100||'%' END,0)  as bqsFYRSl_last, 
+				NVL(CASE WHEN a.BqsAJS_last=0 THEN NULL ELSE round(a.bqsFYAJs_last/a.BqsAJS_last,2)*100||'%' END,0)  as bqsFYAJsl_last, 
+				NVL(CASE WHEN a.BqsRS=0 THEN NULL ELSE round(a.bqsFYRS/a.BqsRS,2)*100 END,0)  as bqsFYRS1l, 
+				NVL(CASE WHEN a.BqsAJS=0 THEN NULL ELSE round(a.bqsFYAJs/a.BqsAJS,2)*100 END,0)  as bqsFYAJs1l, 
+				NVL(CASE WHEN a.BqsRS_last=0 THEN NULL ELSE round(a.bqsFYRS_last/a.BqsRS_last,2)*100 END,0)  as bqsFYRS1l_last, 
+				NVL(CASE WHEN a.BqsAJS_last=0 THEN NULL ELSE round(a.bqsFYAJs_last/a.BqsAJS_last,2)*100 END,0)  as bqsFYAJs1l_last, 
+				NVL(case when a.bqsFYRS_LAST =0 then null else ROUND(a.bqsFYRS/a.bqsFYRS_LAST,2)*100||'%' end,0) as bqsFYRSTB, 
+				NVL(case when a.bqsFYRS_LAST =0 then null else ROUND((a.bqsFYRS-a.bqsFYRS_LAST)/a.bqsFYRS_LAST,2)*100||'%' end,0) as bqsFYRSTBZZ, 
+				NVL(case when a.bqsFYAJS_LAST =0 then null else ROUND(a.bqsFYAJS/a.bqsFYAJS_LAST,2)*100||'%' end,0) as bqsFYAJSTB, 
+				NVL(case when a.bqsFYAJS_LAST =0 then null else ROUND((a.bqsFYAJS-a.bqsFYAJS_LAST)/a.bqsFYAJS_LAST,2)*100||'%' end,0) as bqsFYAJSTBZZ 
+			FROM (
+				select  
+				 	nvl(org_LEV${nextLvl}_name, '合计') org_name,
+				 	nvl(org_LEV${nextLvl}_code,'1000') org_code, 
+				 	${nextLvl} ORG_LVL, 
+					nvl(org_LEV${nextLvl}_bm,'合计')  org_bm,  
+					sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE &lt;= '${endTime}' then BqsRS else 0 end)  BqsRS,  
+					sum(case when a.SAS_DATE &gt;= '${upBeginTime}' and a.SAS_DATE &lt;= '${upEndTime}' then BqsRS else 0 end)  BqsRS_last, 
+					sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE &lt;= '${endTime}' then bqsFYRS else 0 end)  bqsFYRS,  
+					sum(case when a.SAS_DATE &gt;= '${upBeginTime}' and a.SAS_DATE &lt;= '${upEndTime}' then bqsFYRS else 0 end)  bqsFYRS_last,  
+					sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE&lt;= '${endTime}' then BqsAJS else 0 end) BqsAJS, 
+					sum(case when a.SAS_DATE &gt;= '${upBeginTime}' and a.SAS_DATE &lt;= '${upEndTime}' then BqsAJS else 0 end) BqsAJS_last,
+					sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE&lt;= '${endTime}' then bqsFYAJS else 0 end) bqsFYAJS, 
+					sum(case when a.SAS_DATE &gt;= '${upBeginTime}' and a.SAS_DATE &lt;= '${upEndTime}' then bqsFYAJS else 0 end) bqsFYAJS_last
+				from dm_tyyw_Bqs_ajxx a  
+				inner join dim_orgnazition_qg reg on a.cbdw_bm = reg.org_lev4_code  
+				where ORG_LEV${lvl}_CODE='${dwbm}' 
+				group by org_LEV${nextLvl}_code, org_LEV${nextLvl}_bm, org_LEV${nextLvl}_name  
+			)a, (
+				select 
+					'合计'  as ORG_NAME,
+					'1000' AS ORG_CODE, 
+					${nextLvl} as org_lvl,  
+					'合计' AS  org_bm,  
+					sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE &lt;= '${endTime}' then BqsRS else 0 end)  BqsRS,  
+					sum(case when a.SAS_DATE &gt;= '${upBeginTime}' and a.SAS_DATE &lt;= '${upEndTime}' then BqsRS else 0 end)  BqsRS_last, 
+					sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE &lt;= '${endTime}' then bqsFYRS else 0 end)  bqsFYRS,  
+					sum(case when a.SAS_DATE &gt;= '${upBeginTime}' and a.SAS_DATE &lt;= '${upEndTime}' then bqsFYRS else 0 end)  bqsFYRS_last,  
+					sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE&lt;= '${endTime}' then BqsAJS else 0 end) BqsAJS, 
+					sum(case when a.SAS_DATE &gt;= '${upBeginTime}' and a.SAS_DATE &lt;= '${upEndTime}' then BqsAJS else 0 end) BqsAJS_last,
+					sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE&lt;= '${endTime}' then bqsFYAJS else 0 end) bqsFYAJS, 
+					sum(case when a.SAS_DATE &gt;= '${upBeginTime}' and a.SAS_DATE &lt;= '${upEndTime}' then bqsFYAJS else 0 end) bqsFYAJS_last
+				from dm_tyyw_Bqs_ajxx a  
+				inner join dim_orgnazition_qg reg on a.cbdw_bm = reg.org_lev4_code  
+				where ORG_LEV${lvl}_CODE='${dwbm}' 
+				ORDER BY 1
+			) b ORDER BY bqsFYRS DESC )
+		WHERE org_bm != '合计' ORDER BY bqsFYRS DESC
+	</select>
+
+	<!-- 不起诉复议案由排名-->
+   	<select id="getBqsFyAyPm" parameterType="com.bmsoft.analysis.zlfx.model.ZlfxReq" resultType="java.util.LinkedHashMap">
+		select a.mc3,
+			NVL(a.BQSFYrs,0)BQSFYrs,
+			NVL(case when b.BQSFYrs=0 then null else round(a.BQSFYrs/b.BQSFYrs,2)*100||'%' end,0) as BQSFYZB,
+			NVL(case when A.BQSRS=0 then null else round(a.BQSFYrs/A.BQSRS,2)*100||'%' end,0) as BQSFYL,
+			NVL(case when a.BQSFYRS_LAST =0 then null else ROUND(a.BQSFYRS/a.BQSFYRS_LAST,2)*100||'%' end,0) as BQSFYRSTB
+		from (
+			select mc3,
+				sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE &lt;= '${endTime}' then BQSRS else 0 end)  BQSRS,
+				sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE &lt;= '${endTime}' then BQSFYRS else 0 end)  BQSFYRS,
+				sum(case when a.SAS_DATE &gt;= '${upBeginTime}' and a.SAS_DATE &lt;= '${upEndTime}' then BQSFYRS else 0 end)  BQSFYRS_last
+			from dm_tyyw_BQS_ajxx a  
+			inner join dim_orgnazition_qg reg on a.cbdw_bm = reg.org_lev4_code  
+			inner join dim_ay c on a.aydm=c.dm3
+			where ORG_LEV${lvl}_CODE='${dwbm}' 
+			group by mc3  
+			ORDER BY BQSFYRS desc
+			)a, (
+			select  
+				sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE &lt;= '${endTime}' then BQSRS else 0 end)  BQSRS,
+				sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE &lt;= '${endTime}' then BQSFYRS else 0 end)  BQSFYRS,
+				sum(case when a.SAS_DATE &gt;= '${upBeginTime}' and a.SAS_DATE &lt;= '${upEndTime}' then BQSFYRS else 0 end)  BQSFYRS_last
+			from dm_tyyw_BQS_ajxx a  
+			inner join dim_orgnazition_qg reg on a.cbdw_bm = reg.org_lev4_code  
+			where ORG_LEV${lvl}_CODE='${dwbm}' 
+			ORDER BY BQSFYRS desc
+			)b
+	</select>
+	
+	<!-- 不起诉复议结果分布 -->
+   	<select id="getBqsFyJgFb" parameterType="com.bmsoft.analysis.zlfx.model.ZlfxReq" resultType="java.util.LinkedHashMap">
+		SELECT 
+			ORG_NAME,ORG_CODE,${nextLvl} lvl,ORG_BM, bQSfywcyjdrS, bQSfygbyjdrS,
+			NVL(CASE WHEN bQSfyrS =0 THEN NULL ELSE ROUND(bQSfywcyjdrS/bQSfyrS,2)*100||'%' END,0) AS bQSfywcyjdrSL,
+			NVL(CASE WHEN bQSfyrS =0 THEN NULL ELSE ROUND(bQSfygbyjdrS/bQSfyrS,2)*100||'%' END,0) AS bQSfygbyjdrSL
+		FROM (
+			SELECT  
+				NVL(ORG_LEV${lvl}_NAME, '合计') ORG_NAME,
+				NVL(ORG_LEV${lvl}_CODE,'1000') ORG_CODE, 
+				${nextLvl} ORG_LVL, 
+				NVL(ORG_LEV${lvl}_BM,'合计')  ORG_BM,  
+				SUM(CASE WHEN A.SAS_DATE &gt;= '${beginTime}' AND A.SAS_DATE &lt;= '${endTime}' THEN bQSfyrS ELSE 0 END) bQSfyrS,
+				SUM(CASE WHEN A.SAS_DATE &gt;= '${beginTime}' AND A.SAS_DATE &lt;= '${endTime}' THEN bQSfywcyjdrS ELSE 0 END) bQSfywcyjdrS,
+				SUM(CASE WHEN A.SAS_DATE &gt;= '${beginTime}' AND A.SAS_DATE &lt;= '${endTime}' THEN bQSfygbyjdrS ELSE 0 END) bQSfygbyjdrS
+			FROM DM_TYYW_BQS_AJXX A  
+			INNER JOIN DIM_ORGNAZITION_QG REG ON A.CBDW_BM = REG.ORG_LEV4_CODE  
+			WHERE ORG_LEV${lvl}_CODE='${dwbm}' 
+			GROUP BY ORG_LEV${lvl}_CODE, ORG_LEV${lvl}_BM, ORG_LEV${lvl}_NAME 
+		)
+	 </select>
+ 
+ 	<!-- 不起诉复议情形分布 -->
+   	<select id="getBqsFyQxFb" parameterType="com.bmsoft.analysis.zlfx.model.ZlfxReq" resultType="java.util.LinkedHashMap">
+		SELECT 
+			ORG_NAME,ORG_CODE,${nextLvl} lvl,ORG_BM, FDBQSFYRS, FZQJQWBQSFYRS,ZJBZBQSFYRS,
+			NVL(CASE WHEN bQSfyrS =0 THEN NULL ELSE ROUND(FDBQSFYRS/bQSfyrS,2)*100||'%' END,0) AS FDBQSFYRSL,
+			NVL(CASE WHEN bQSfyrS =0 THEN NULL ELSE ROUND(FZQJQWBQSFYRS/bQSfyrS,2)*100||'%' END,0) AS FZQJQWBQSFYRSL,
+			NVL(CASE WHEN bQSfyrS =0 THEN NULL ELSE ROUND(ZJBZBQSFYRS/bQSfyrS,2)*100||'%' END,0) AS ZJBZBQSFYRSL
+		FROM (
+			SELECT  
+				NVL(ORG_LEV${lvl}_NAME, '合计') ORG_NAME,
+				NVL(ORG_LEV${lvl}_CODE,'1000') ORG_CODE, 
+				${nextLvl} ORG_LVL, 
+				NVL(ORG_LEV${lvl}_BM,'合计')  ORG_BM,  
+				SUM(CASE WHEN A.SAS_DATE &gt;= '${beginTime}' AND A.SAS_DATE &lt;= '${endTime}' THEN bQSfyrS ELSE 0 END) bQSfyrS,
+				SUM(CASE WHEN A.SAS_DATE &gt;= '${beginTime}' AND A.SAS_DATE &lt;= '${endTime}' THEN FDBQSFYRS ELSE 0 END) FDBQSFYRS,
+				SUM(CASE WHEN A.SAS_DATE &gt;= '${beginTime}' AND A.SAS_DATE &lt;= '${endTime}' THEN FZQJQWBQSFYRS ELSE 0 END) FZQJQWBQSFYRS,
+				SUM(CASE WHEN A.SAS_DATE &gt;= '${beginTime}' AND A.SAS_DATE &lt;= '${endTime}' THEN ZJBZBQSFYRS ELSE 0 END) ZJBZBQSFYRS
+			FROM DM_TYYW_BQS_AJXX A  
+			INNER JOIN DIM_ORGNAZITION_QG REG ON A.CBDW_BM = REG.ORG_LEV4_CODE  
+			WHERE ORG_LEV${lvl}_CODE='${dwbm}' 
+			GROUP BY ORG_LEV${lvl}_CODE, ORG_LEV${lvl}_BM, ORG_LEV${lvl}_NAME 
+		) a
+	 </select>
+	
+	<!-- 不起诉复议趋势 -->
+   	<select id="getBqsFyQs" parameterType="com.bmsoft.analysis.zlfx.model.ZlfxReq" resultType="java.util.LinkedHashMap">
+		SELECT A.*,
+			NVL(CASE WHEN a.BQSRS=0 THEN NULL ELSE round(a.bQSfyRS/A.BQSRS,2)*100||'%' END,0)  as bQSfyRSzb
+		FROM (
+			select  
+				SUBSTR(SAS_DATE,1,7)SAS_DATE,
+				sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE &lt;= '${endTime}' then BQSRS else 0 end)  BQSRS,
+				sum(case when a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE &lt;= '${endTime}' then bQSfyRS else 0 end)  bQSfyRS
+			from dm_tyyw_BQS_ajxx a  
+			inner join dim_orgnazition_qg reg on a.cbdw_bm = reg.org_lev4_code  
+			where ORG_LEV${lvl}_CODE='${dwbm}' 
+			AND a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE &lt;= '${endTime}'
+			group by SUBSTR(SAS_DATE,1,7)  
+		 )A
+		 order by a.SAS_DATE
+	 </select>
+ 	
+	<!-- 嫌疑人列表 -->
+	<!-- 不起诉嫌疑人列表 -->
+   	<select id="getBqsXyrLb" parameterType="com.bmsoft.analysis.zlfx.model.ZlfxReq" resultType="java.util.LinkedHashMap">
+	   	SELECT 
+	   		A.BMSAH, e.XYRBH, e.XM, e.XB_mc, d.YSAY_AYMC, A.AJMC, B.SJRQ, B.SJCLJG_MC, A.CBDW_MC, A.CBBM_MC, A.CBR 
+		FROM
+		sas_tyyw_bqs_ajxx a
+		LEFT JOIN base_tyyw_bb_ajxx b ON a.bmsah = b.bmsah
+		LEFT JOIN base_tyyw_gg_ajxx d ON a.bmsah = d.bmsah
+		LEFT JOIN base_tyyw_gg_xyrxx e ON a.bmsah = e.bmsah 
+		AND a.xyrbh = e.xyrbh
+		INNER JOIN DIM_ORGNAZITION_QG C ON A.CBDW_BM = C.ORG_LEV4_CODE 
+		WHERE ORG_LEV1_CODE = '100000' 
+		AND ( a.SAS_DATE &gt;= '${beginTime}' AND a.SAS_DATE &lt;= '${endTime}' ) 
+		AND d.SJQK_DM BETWEEN '0322110102000' 
+		AND '0322110102099' 
+		AND KPI_TYPE = '不起诉'
+   	</select>
+	<!-- 不起诉复议嫌疑人列表 -->
+   	<select id="getBqsFyXyrLb" parameterType="com.bmsoft.analysis.zlfx.model.ZlfxReq" resultType="java.util.LinkedHashMap">
+	   	SELECT 
+	   		A.BMSAH,e.XYRBH,e.XM,e.ZJHM,e.XB_MC,D.YSAY_AYMC,A.AJMC,B.FYRQ,B.FYJG_MC,A.CBDW_MC,A.CBBM_MC,A.CBR 
+		FROM sas_tyyw_bqs_ajxx a
+		left join base_tyyw_bb_ajxx b on a.bmsah=b.bmsah
+		left join base_tyyw_gg_ajxx d on a.bmsah=d.bmsah
+		left join base_tyyw_gg_xyrxx e on a.bmsah=e.bmsah and a.xyrbh=e.xyrbh
+		inner JOIN DIM_ORGNAZITION_QG C ON A.CBDW_BM=C.ORG_LEV4_CODE
+		WHERE (a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE &lt;= '${endTime}')
+		AND ORG_LEV${lvl}_CODE='${dwbm}'
+		AND KPI_TYPE='复议'
+   	</select>
+	<!-- 不起诉复核嫌疑人列表 -->
+   	<select id="getBqsFhXyrLb" parameterType="com.bmsoft.analysis.zlfx.model.ZlfxReq" resultType="java.util.LinkedHashMap">
+	   	SELECT 
+	   		A.BMSAH,e.XYRBH,e.XM,e.ZJHM,e.XB_MC,D.YSAY_AYMC,A.AJMC,B.FHRQ,B.FHJG_MC,A.CBDW_MC,A.CBBM_MC,A.CBR 
+		FROM sas_tyyw_bqs_ajxx a
+		left join base_tyyw_bb_ajxx b on a.bmsah=b.bmsah
+		left join base_tyyw_gg_ajxx d on a.bmsah=d.bmsah
+		left join base_tyyw_gg_xyrxx e on a.bmsah=e.bmsah and a.xyrbh=e.xyrbh
+		inner JOIN DIM_ORGNAZITION_QG C ON A.CBDW_BM=C.ORG_LEV4_CODE
+		WHERE (a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE &lt;= '${endTime}')
+		AND ORG_LEV${lvl}_CODE='${dwbm}'
+		AND AND KPI_TYPE='复核'
+   	</select>
+ 	
+ 	<!-- 案件列表 -->
+	<!-- 不起诉案件列表 -->
+	<select id="getBqsAjLb" parameterType="com.bmsoft.analysis.zlfx.model.ZlfxReq" resultType="java.util.LinkedHashMap">
+		SELECT 
+			A.BMSAH,A.AJMC,b.YSay_AYMC,b.SJRQ,b.SJQK_MC,A.CBDW_MC,A.CBBM_MC,A.CBR 
+		from SAS_TYYW_BQS_AJXX a
+		INNER JOIN DIM_ORGNAZITION_QG F ON A.CBDW_BM=F.ORG_LEV4_CODE
+		left join base_tyyw_gg_ajxx b on a.bmsah=b.bmsah
+		WHERE a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE &lt;= '${endTime}'
+		AND b.SJQK_DM BETWEEN '0322110102000' AND '0322110102099'
+		AND ORG_LEV${lvl}_CODE='${dwbm}'
+		AND KPI_TYPE='不起诉'
+  	</select>
+	<!-- 不起诉复议案件列表 -->
+	<select id="getBqsFyAjLb" parameterType="com.bmsoft.analysis.zlfx.model.ZlfxReq" resultType="java.util.LinkedHashMap">
+		SELECT 
+			distinct A.BMSAH,A.AJMC,d.ysAY_AYMC,B.FYRQ,B.FYJG_MC,A.CBDW_MC,A.CBBM_MC,A.CBR 
+		FROM sas_tyyw_bqs_ajxx a
+		left join base_tyyw_bb_ajxx b on a.bmsah=b.bmsah
+		left join base_tyyw_gg_ajxx d on a.bmsah=d.bmsah
+		inner JOIN DIM_ORGNAZITION_QG C ON A.CBDW_BM=C.ORG_LEV4_CODE
+		WHERE (a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE &lt;= '${endTime}')
+		AND ORG_LEV${lvl}_CODE='${dwbm}'
+		AND KPI_TYPE='复议'
+	</select>
+	<!-- 不起诉复核案件列表 -->
+   	<select id="getBqsFhAjLb" parameterType="com.bmsoft.analysis.zlfx.model.ZlfxReq" resultType="java.util.LinkedHashMap">
+		SELECT 
+			distinct  A.BMSAH,A.AJMC,d.ysAY_AYMC,B.FhRQ,B.FhJG_MC,A.CBDW_MC,A.CBBM_MC,A.CBR 
+		FROM sas_tyyw_bqs_ajxx a
+		left join base_tyyw_bb_ajxx b on a.bmsah=b.bmsah
+		left join base_tyyw_gg_ajxx d on a.bmsah=d.bmsah
+		inner JOIN DIM_ORGNAZITION_QG C ON A.CBDW_BM=C.ORG_LEV4_CODE
+		WHERE (a.SAS_DATE &gt;= '${beginTime}' and a.SAS_DATE &lt;= '${endTime}')
+		AND ORG_LEV${lvl}_CODE='${dwbm}'
+		AND AND KPI_TYPE='复核'
+	</select>
+
+
+</mapper>
+
+
+
+
+

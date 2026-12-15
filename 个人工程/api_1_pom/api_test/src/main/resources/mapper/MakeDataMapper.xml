@@ -1,0 +1,342 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.bmsoft.analysis.makedatahelper.mapper.MakeDataMapper">
+
+  <resultMap id="BaseResultMap" type="com.bmsoft.analysis.makedatahelper.model.XYRJBXX">
+    <result column="BMSAH" property="bmsah" jdbcType="VARCHAR"/>
+    <result column="TYSAH" property="tysah" jdbcType="CHAR"/>
+    <result column="XYRBH" property="xyrbh" jdbcType="CHAR"/>
+    <result column="SFSC" property="sfsc" jdbcType="CHAR"/>
+    <result column="CBDW_BM" property="cbdwBm" jdbcType="CHAR"/>
+    <result column="CBDW_MC" property="cbdwMc" jdbcType="VARCHAR"/>
+    <result column="FQDWBM" property="fqdwbm" jdbcType="INTEGER"/>
+    <result column="FQL" property="fql" jdbcType="VARCHAR"/>
+    <result column="CJSJ" property="cjsj" jdbcType="TIMESTAMP"/>
+    <result column="ZHXGSJ" property="zhxgsj" jdbcType="TIMESTAMP"/>
+    <result column="SFZF" property="sfzf" jdbcType="CHAR"/>
+    <result column="XM" property="xm" jdbcType="VARCHAR"/>
+    <result column="CYM" property="cym" jdbcType="VARCHAR"/>
+    <result column="CH" property="ch" jdbcType="VARCHAR"/>
+    <result column="XB_DM" property="xbDm" jdbcType="CHAR"/>
+    <result column="XB_MC" property="xbMc" jdbcType="VARCHAR"/>
+    <result column="ZASNL" property="zasnl" jdbcType="INTEGER"/>
+    <result column="CSRQ" property="csrq" jdbcType="TIMESTAMP"/>
+    <result column="CSD_DM" property="csdDm" jdbcType="CHAR"/>
+    <result column="CSD_MC" property="csdMc" jdbcType="VARCHAR"/>
+    <result column="ZJLX_DM" property="zjlxDm" jdbcType="CHAR"/>
+    <result column="ZJLX_MC" property="zjlxMc" jdbcType="VARCHAR"/>
+    <result column="ZJHM" property="zjhm" jdbcType="VARCHAR"/>
+    <result column="MZ_DM" property="mzDm" jdbcType="CHAR"/>
+    <result column="MZ_MC" property="mzMc" jdbcType="VARCHAR"/>
+    <result column="GJ_DM" property="gjDm" jdbcType="CHAR"/>
+    <result column="GJ_MC" property="gjMc" jdbcType="VARCHAR"/>
+    <result column="HJSZD_DM" property="hjszdDm" jdbcType="CHAR"/>
+    <result column="HJSZD_MC" property="hjszdMc" jdbcType="VARCHAR"/>
+    <result column="ZSD_DM" property="zsdDm" jdbcType="CHAR"/>
+    <result column="ZSD_MC" property="zsdMc" jdbcType="VARCHAR"/>
+    <result column="ZSDXXDZ" property="zsdxxdz" jdbcType="VARCHAR"/>
+    <result column="GZDWSZD_DM" property="gzdwszdDm" jdbcType="CHAR"/>
+    <result column="GZDWSZD_MC" property="gzdwszdMc" jdbcType="VARCHAR"/>
+    <result column="GZDW" property="gzdw" jdbcType="VARCHAR"/>
+    <result column="SF_DM" property="sfDm" jdbcType="CHAR"/>
+    <result column="SF_MC" property="sfMc" jdbcType="VARCHAR"/>
+    <result column="SJYZK_DM" property="sjyzkDm" jdbcType="CHAR"/>
+    <result column="SJYZK_MC" property="sjyzkMc" jdbcType="VARCHAR"/>
+    <result column="ZZMM_DM" property="zzmmDm" jdbcType="CHAR"/>
+    <result column="ZZMM_MC" property="zzmmMc" jdbcType="VARCHAR"/>
+    <result column="RDDB_DM" property="rddbDm" jdbcType="CHAR"/>
+    <result column="RDDB_MC" property="rddbMc" jdbcType="VARCHAR"/>
+    <result column="ZXWY_DM" property="zxwyDm" jdbcType="CHAR"/>
+    <result column="ZXWY_MC" property="zxwyMc" jdbcType="VARCHAR"/>
+    <result column="ZW" property="zw" jdbcType="VARCHAR"/>
+    <result column="ZJ_DM" property="zjDm" jdbcType="CHAR"/>
+    <result column="ZJ_MC" property="zjMc" jdbcType="VARCHAR"/>
+    <result column="ZY_DM" property="zyDm" jdbcType="CHAR"/>
+    <result column="ZY_MC" property="zyMc" jdbcType="VARCHAR"/>
+    <result column="SFDRSZ" property="sfdrsz" jdbcType="CHAR"/>
+    <result column="SFDWLD" property="sfdwld" jdbcType="CHAR"/>
+    <result column="SFNCJCZZRY" property="sfncjczzry" jdbcType="CHAR"/>
+    <result column="WCNFZXYRDJHRQK_DM" property="wcnfzxyrdjhrqkDm" jdbcType="CHAR"/>
+    <result column="WCNFZXYRDJHRQK_MC" property="wcnfzxyrdjhrqkMc" jdbcType="VARCHAR"/>
+    <result column="FDDLR" property="fddlr" jdbcType="VARCHAR"/>
+    <result column="SZXXMC" property="szxxmc" jdbcType="VARCHAR"/>
+    <result column="DQQZCSBH" property="dqqzcsbh" jdbcType="INTEGER"/>
+    <result column="SFZT" property="sfzt" jdbcType="CHAR"/>
+    <result column="JYKSRQ" property="jyksrq" jdbcType="TIMESTAMP"/>
+    <result column="JYDQRQ" property="jydqrq" jdbcType="TIMESTAMP"/>
+    <result column="JYYJZT" property="jyyjzt" jdbcType="CHAR"/>
+    <result column="JYTS" property="jyts" jdbcType="INTEGER"/>
+    <result column="NL" property="nl" jdbcType="INTEGER"/>
+    <result column="SFDWZFLD" property="sfdwzfld" jdbcType="CHAR"/>
+    <result column="SFWLJYSRDDB" property="sfwljysrddb" jdbcType="CHAR"/>
+    <result column="SFWLJYSZXWY" property="sfwljyszxwy" jdbcType="CHAR"/>
+    <result column="SFCJZZRY" property="sfcjzzry" jdbcType="CHAR"/>
+    <result column="SFCJR" property="sfcjr" jdbcType="CHAR"/>
+    <result column="QTGZSF_DM" property="qtgzsfDm" jdbcType="CHAR"/>
+    <result column="QTGZSF_MC" property="qtgzsfMc" jdbcType="VARCHAR"/>
+    <result column="SFWDW" property="sfwdw" jdbcType="CHAR"/>
+    <result column="ZP" property="zp" jdbcType="LONGVARBINARY"/>
+
+  </resultMap>
+
+
+  <sql id="Base_Column_List">
+      BMSAH, TYSAH, XYRBH,
+      SFSC, CBDW_BM, CBDW_MC, FQDWBM,
+      FQL, CJSJ, ZHXGSJ,
+      SFZF, XM, CYM, CH,
+      XB_DM, XB_MC, ZASNL, CSRQ,
+      CSD_DM, CSD_MC, ZJLX_DM, ZJLX_MC,
+      ZJHM, MZ_DM, MZ_MC, GJ_DM,
+      GJ_MC, HJSZD_DM, HJSZD_MC, ZSD_DM, ZSD_MC,
+      ZSDXXDZ, GZDWSZD_DM, GZDWSZD_MC,
+      GZDW, SF_DM, SF_MC, SJYZK_DM,
+      SJYZK_MC, ZZMM_DM, ZZMM_MC,
+      RDDB_DM, RDDB_MC, ZXWY_DM, ZXWY_MC,
+      ZW, ZJ_DM, ZJ_MC, ZY_DM,
+      ZY_MC, SFDRSZ, SFDWLD, SFNCJCZZRY,
+      WCNFZXYRDJHRQK_DM, WCNFZXYRDJHRQK_MC, FDDLR,
+      SZXXMC, DQQZCSBH, SFZT,
+      JYKSRQ, JYDQRQ, JYYJZT,
+      JYTS, NL, SFDWZFLD, SFWLJYSRDDB,
+      SFWLJYSZXWY, SFCJZZRY, SFCJR,
+      QTGZSF_DM, QTGZSF_MC, SFWDW
+  </sql>
+  <sql id="Blob_Column_List">
+    ZP
+  </sql>
+
+  <select id="findAllXYRJBXX" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List"/>,
+    <include refid="Blob_Column_List"/>
+    from TYYW_GG_XYRJBXX
+  </select>
+
+  <update id="updateXYRJBXX" parameterType="com.bmsoft.analysis.makedatahelper.model.XYRJBXX">
+    update TYYW_GG_XYRJBXX set
+    MZ_DM = #{mzDm}, MZ_MC = #{mzMc},
+    SJYZK_DM = #{sjyzkDm}, SJYZK_MC = #{sjyzkMc},
+    ZZMM_DM = #{zzmmDm}, ZZMM_MC = #{zzmmMc},
+    ZW = #{zw},
+    CSD_DM =#{csdDm}, CSD_MC=#{csdMc},
+    XB_DM =#{xbDm}, XB_MC =#{xbMc},
+    SF_DM =#{sfDm}, SF_MC =#{sfMc},
+    HJSZD_DM =#{hjszdDm}, HJSZD_MC =#{hjszdMc},
+    ZASNL =#{zasnl},
+    SFZF = #{sfzf},
+    NL = #{nl},
+    GJ_DM =#{gjDm}, GJ_MC =#{gjMc},
+    ZSD_DM =#{zsdDm}, ZSD_MC =#{zsdMc},
+    ZY_DM =#{zyDm}, ZY_MC =#{zyMc},
+    SFDRSZ =#{sfdrsz},
+    SFDWLD = #{sfdwld},
+    SFNCJCZZRY = #{sfncjczzry},
+    SFZT = #{sfzt},
+    JYYJZT = #{jyyjzt},
+    JYTS = #{jyts},
+    SFDWZFLD = #{sfdwzfld},
+    SFWLJYSRDDB = #{sfwljysrddb},
+    SFWLJYSZXWY = #{sfwljyszxwy},
+    SFCJZZRY = #{sfcjzzry},
+    SFCJR = #{sfcjr}
+    where BMSAH = #{bmsah} and TYSAH = #{tysah} and XYRBH = #{xyrbh}
+
+  </update>
+
+
+  <!--新增-->
+  <insert id="insertAJJBXX" parameterType="com.bmsoft.analysis.makedatahelper.model.AJJBXX">
+    insert into TYYW_GG_AJJBXX (
+      BMSAH, TYSAH, SFSC, CBDW_BM, CBDW_MC, FQDWBM, FQL, CJSJ, ZHXGSJ,
+      AJMC, YSAY_AYDM, YSYJ_DM, YSYJ_MC, YSAY_AYMC, SFYGXTSJ, SLRQ, AJLB_BM, AJLB_MC, ZCJG_DWDM,
+      ZCJG_DWMC, YSDW_DWDM, YSDW_DWMC, CBR, AJZT, SFSWAJ, SFDBAJ, WCRQ, DQJD, BJRQ,
+      YJZT, JYYJZT, FXDJ, SFGZAJ, SFJBAJ, DQYJJD, AJLY_DM, AJLY_MC, SFZXHD
+    )
+    values (
+      #{bmsah}, #{tysah}, #{sfsc}, #{cbdwBm}, #{cbdwMc}, #{fqdwbm}, #{fql}, #{cjsj}, #{zhxgsj},
+      #{ajmc}, #{ysayAydm}, #{ysyjDm}, #{ysyjMc}, #{ysayAymc},  #{sfygxtsj}, #{slrq}, #{ajlbBm}, #{ajlbMc}, #{zcjgDwdm},
+      #{zcjgDwmc}, #{ysdwDwdm}, #{ysdwDwmc}, #{cbr}, #{ajzt}, #{sfswaj}, #{sfdbaj}, #{wcrq}, #{dqjd}, #{bjrq},
+      #{yjzt}, #{jyyjzt}, #{fxdj}, #{sfgzaj}, #{sfjbaj}, #{dqyjjd},  #{ajlyDm}, #{ajlyMc}, #{sfzxhd}
+
+    )
+  </insert>
+
+  <insert id="insertXYRJBXX" parameterType="com.bmsoft.analysis.makedatahelper.model.XYRJBXX">
+    insert into TYYW_GG_XYRJBXX (
+      BMSAH, TYSAH, XYRBH, SFSC, CBDW_BM, CBDW_MC, FQDWBM, FQL, CJSJ, ZHXGSJ,
+      SFZT, XM, MZ_DM, MZ_MC, SJYZK_DM, SJYZK_MC, ZZMM_DM, ZZMM_MC, ZW, CSD_DM,
+      CSD_MC, XB_DM, XB_MC, SF_DM, SF_MC, HJSZD_DM, HJSZD_MC, ZASNL, SFZF, NL,
+      GJ_DM, GJ_MC, ZSD_DM, ZSD_MC, ZY_DM, ZY_MC, SFDRSZ, SFDWLD, SFNCJCZZRY, JYYJZT,
+      JYTS, SFDWZFLD, SFWLJYSRDDB, SFWLJYSZXWY, SFCJZZRY, SFCJR, CSRQ, ZJLX_DM, ZJLX_MC, SFWDW
+    )
+    values (
+      #{bmsah}, #{tysah}, #{xyrbh}, #{sfsc}, #{cbdwBm}, #{cbdwMc}, #{fqdwbm}, #{fql}, #{cjsj}, #{zhxgsj},
+      #{sfzt}, #{xm}, #{mzDm}, #{mzMc},  #{sjyzkDm}, #{sjyzkMc}, #{zzmmDm}, #{zzmmMc}, #{zw}, #{csdDm},
+      #{csdMc}, #{xbDm}, #{xbMc}, #{sfDm}, #{sfMc}, #{hjszdDm}, #{hjszdMc}, #{zasnl}, #{sfzf}, #{nl},
+      #{gjDm}, #{gjMc}, #{zsdDm}, #{zsdMc}, #{zyDm}, #{zyMc}, #{sfdrsz}, #{sfdwld}, #{sfncjczzry}, #{jyyjzt},
+      #{jyts}, #{sfdwzfld}, #{sfwljysrddb}, #{sfwljyszxwy}, #{sfcjzzry}, #{sfcjr}, #{csrq}, #{zjlxDm}, #{zjlxMc}, #{sfwdw}
+    )
+  </insert>
+
+  <insert id="insertSCQS" parameterType="com.bmsoft.analysis.makedatahelper.model.SCQS">
+    insert into TYYW_GS_SCQS (
+      BMSAH, TYSAH, SFSC, CBDW_BM, CBDW_MC, FQDWBM, FQL, CJSJ, ZHXGSJ,
+      SJQK_MC, TCKSRQ, SJRQ, YCTCRQ, ECTCRQ, YSPJRQ, YSPJSXRQ, ZTD_DM, ZTD_MC, SAJE, SFLAJDAJ,
+      SFJDXZJGYS, SFDWFZ, SFDBAJ, SFSTAJ, SFZDZRSG, GGFZXZ_DM, GGFZXZ_MC, GTFZRS
+      )
+    values (
+      #{bmsah}, #{tysah}, #{sfsc}, #{cbdwBm}, #{cbdwMc}, #{fqdwbm}, #{fql}, #{cjsj}, #{zhxgsj},
+      #{sjqkMc}, #{tcksrq}, #{sjrq}, #{yctcrq}, #{ectcrq}, #{yspjrq}, #{yspjsxrq}, #{ztdDm}, #{ztdMc}, #{saje},#{sflajdaj},
+      #{sfjdxzjgys}, #{sfdwfz}, #{sfdbaj}, #{sfstaj}, #{sfzdzrsg}, #{ggfzxzDm}, #{ggfzxzMc}, #{gtfzrs}
+      )
+  </insert>
+
+  <insert id="insertXYRQK" parameterType="com.bmsoft.analysis.makedatahelper.model.XYRQK">
+    insert into TYYW_GS_XYRQK (
+      BMSAH, TYSAH, XYRBH, SFSC, CBDW_BM, CBDW_MC, FQDWBM, FQL, CJSJ, ZHXGSJ,
+      SJRQ, CHQSRQ, SFJZLBDX, ESPJRQ, BCYSQSSLRQ, YSYJ_DM, YSYJ_MC, YS_AYDM, YS_AYMC, ZYZAD_MC,
+      ZWFZLARQ, QK_MC, SFZT, SFLAJDDX, SFJDXZZFJGYSAJDX, SFSLHQT
+      )
+    values (
+      #{bmsah}, #{tysah}, #{xyrbh}, #{sfsc}, #{cbdwBm}, #{cbdwMc}, #{fqdwbm}, #{fql}, #{cjsj}, #{zhxgsj},
+      #{sjrq},  #{chqsrq},  #{sfjzlbdx},  #{espjrq},  #{bcysqsslrq},  #{ysyjDm},  #{ysyjMc},  #{ysAydm},  #{ysAymc},  #{zyzadMc},
+      #{zwfzlarq},  #{qkMc},  #{sfzt},  #{sflajddx},  #{sfjdxzzfjgysajdx},  #{sfslhqt}
+      )
+  </insert>
+  <insert id="insertFZXYR" parameterType="com.bmsoft.analysis.makedatahelper.model.FZXYR">
+    insert into TYYW_ZJ_FZXYR (
+      BMSAH, TYSAH, XYRBH, SFSC, CBDW_BM, CBDW_MC, FQDWBM, FQL, CJSJ, ZHXGSJ,
+      SFWJYTQDBDFZXYR
+      )
+    values (
+      #{bmsah}, #{tysah}, #{xyrbh}, #{sfsc}, #{cbdwBm}, #{cbdwMc}, #{fqdwbm}, #{fql}, #{cjsj}, #{zhxgsj},
+      #{sfwjytqdbdfzxyr}
+      )
+  </insert>
+  <insert id="insertSCDB" parameterType="com.bmsoft.analysis.makedatahelper.model.SCDB">
+    insert into TYYW_ZJ_SCDB (
+      BMSAH, TYSAH, SFSC, CBDW_BM, CBDW_MC, FQDWBM, FQL, CJSJ, ZHXGSJ,
+      SJCLJG_MC, SJRQ
+      )
+    values (
+      #{bmsah}, #{tysah}, #{sfsc}, #{cbdwBm}, #{cbdwMc}, #{fqdwbm}, #{fql}, #{cjsj}, #{zhxgsj},
+      #{sjcljgMc}, #{sjrq}
+      )
+  </insert>
+
+  <insert id="insertWJSCQS" parameterType="com.bmsoft.analysis.makedatahelper.model.WJSCQS">
+    insert into TYYW_WJ_SCQS (
+      BMSAH, TYSAH, SFSC, CBDW_BM, CBDW_MC, FQDWBM, FQL, CJSJ, ZHXGSJ,
+      SJRQ, SJQK_MC, SFYWCNBHR, SFYWCNBHR1
+      )
+    values (
+      #{bmsah}, #{tysah}, #{sfsc}, #{cbdwBm}, #{cbdwMc}, #{fqdwbm}, #{fql}, #{cjsj}, #{zhxgsj},
+      #{sjrq}, #{sjqkMc}, #{sfywcnbhr}, #{sfywcnbhr1}
+      )
+  </insert>
+
+  <insert id="insertMX" parameterType="com.bmsoft.analysis.makedatahelper.model.MX">
+    insert into TYYW_MX_BDLXZZJD (
+      BMSAH, TYSAH, SFSC, CBDW_BM, CBDW_MC, FQDWBM, FQL, CJSJ, ZHXGSJ,
+      AJXZ_DM, AJXZ_MC
+      )
+    values (
+      #{bmsah}, #{tysah}, #{sfsc}, #{cbdwBm}, #{cbdwMc}, #{fqdwbm}, #{fql}, #{cjsj}, #{zhxgsj},
+      #{ajxzDm}, #{ajxzMc}
+      );
+    insert into TYYW_MX_FCJZ (
+      BMSAH, TYSAH, SFSC, CBDW_BM, CBDW_MC, FQDWBM, FQL, CJSJ, ZHXGSJ,
+      AJXZ_DM, AJXZ_MC
+      )
+    values (
+      #{bmsah}, #{tysah}, #{sfsc}, #{cbdwBm}, #{cbdwMc}, #{fqdwbm}, #{fql}, #{cjsj}, #{zhxgsj},
+      #{ajxzDm}, #{ajxzMc}
+      );
+    insert into TYYW_MX_GJJD (
+      BMSAH, TYSAH, SFSC, CBDW_BM, CBDW_MC, FQDWBM, FQL, CJSJ, ZHXGSJ,
+      AJXZ_DM, AJXZ_MC
+      )
+    values (
+      #{bmsah}, #{tysah}, #{sfsc}, #{cbdwBm}, #{cbdwMc}, #{fqdwbm}, #{fql}, #{cjsj}, #{zhxgsj},
+      #{ajxzDm}, #{ajxzMc}
+      );
+    insert into TYYW_MX_GYSS (
+      BMSAH, TYSAH, SFSC, CBDW_BM, CBDW_MC, FQDWBM, FQL, CJSJ, ZHXGSJ,
+      AJXZ_DM, AJXZ_MC
+      )
+    values (
+      #{bmsah}, #{tysah}, #{sfsc}, #{cbdwBm}, #{cbdwMc}, #{fqdwbm}, #{fql}, #{cjsj}, #{zhxgsj},
+      #{ajxzDm}, #{ajxzMc}
+      );
+    insert into TYYW_MX_MSXZJD (
+      BMSAH, TYSAH, SFSC, CBDW_BM, CBDW_MC, FQDWBM, FQL, CJSJ, ZHXGSJ,
+      AJXZ_DM, AJXZ_MC
+      )
+    values (
+      #{bmsah}, #{tysah}, #{sfsc}, #{cbdwBm}, #{cbdwMc}, #{fqdwbm}, #{fql}, #{cjsj}, #{zhxgsj},
+      #{ajxzDm}, #{ajxzMc}
+      );
+    insert into TYYW_MX_SPCXJD (
+      BMSAH, TYSAH, SFSC, CBDW_BM, CBDW_MC, FQDWBM, FQL, CJSJ, ZHXGSJ,
+      AJXZ_DM, AJXZ_MC
+      )
+    values (
+      #{bmsah}, #{tysah}, #{sfsc}, #{cbdwBm}, #{cbdwMc}, #{fqdwbm}, #{fql}, #{cjsj}, #{zhxgsj},
+      #{ajxzDm}, #{ajxzMc}
+      );
+    insert into TYYW_MX_ZCQS (
+      BMSAH, TYSAH, SFSC, CBDW_BM, CBDW_MC, FQDWBM, FQL, CJSJ, ZHXGSJ,
+      AJXZ_DM, AJXZ_MC
+      )
+    values (
+      #{bmsah}, #{tysah}, #{sfsc}, #{cbdwBm}, #{cbdwMc}, #{fqdwbm}, #{fql}, #{cjsj}, #{zhxgsj},
+      #{ajxzDm}, #{ajxzMc}
+      );
+    insert into TYYW_MX_ZXHDJD (
+      BMSAH, TYSAH, SFSC, CBDW_BM, CBDW_MC, FQDWBM, FQL, CJSJ, ZHXGSJ,
+      AJXZ_DM, AJXZ_MC
+      )
+    values (
+      #{bmsah}, #{tysah}, #{sfsc}, #{cbdwBm}, #{cbdwMc}, #{fqdwbm}, #{fql}, #{cjsj}, #{zhxgsj},
+      #{ajxzDm}, #{ajxzMc}
+      );
+  </insert>
+
+  <insert id="insertZSCQQK" parameterType="com.bmsoft.analysis.makedatahelper.model.ZSCQQK">
+    insert into TYYW_GG_ZSCQQK (
+      BMSAH, TYSAH, SFSC, CBDW_BM, CBDW_MC, FQDWBM, FQL, CJSJ, ZHXGSJ,
+      TZZSFHQFZSCQXW, ZSCQAJSAQYLX_DM, ZSCQAJSAQYLX_MC, ZSCQAJSAGBDQ_DMS, ZSCQAJSAGBDQ_MCS
+      )
+    values (
+      #{bmsah}, #{tysah}, #{sfsc}, #{cbdwBm}, #{cbdwMc}, #{fqdwbm}, #{fql}, #{cjsj}, #{zhxgsj},
+      #{tzzsfhqfzscqxw}, #{zscqajsaqylxDm}, #{zscqajsaqylxMc}, #{zscqajsagbdqDms}, #{zscqajsagbdqMcs}
+      )
+  </insert>
+
+  <insert id="insertLAJD" parameterType="com.bmsoft.analysis.makedatahelper.model.LAJD">
+    insert into TYYW_ZJ_LAJD (
+      BMSAH, TYSAH, SFSC, CBDW_BM, CBDW_MC, FQDWBM, FQL, CJSJ, ZHXGSJ,
+      LATZGACARQ, LAGAJGZDCARQ, GAJGZDLARQ, TZGAJGLARQ
+      )
+    values (
+      #{bmsah}, #{tysah}, #{sfsc}, #{cbdwBm}, #{cbdwMc}, #{fqdwbm}, #{fql}, #{cjsj}, #{zhxgsj},
+      #{latzgacarq}, #{lagajgzdcarq}, #{gajgzdlarq}, #{tzgajglarq}
+      )
+  </insert>
+
+  <insert id="insertQZCSQK" parameterType="com.bmsoft.analysis.makedatahelper.model.QZCSQK">
+    insert into TYYW_GG_QZCSQK (
+      BMSAH, TYSAH, XYRBH, SFSC, CBDW_BM, CBDW_MC, FQDWBM, FQL, CJSJ, ZHXGSJ,
+      QZCS_DM, QZCSCQRQ, QZCSBH, QZCS_MC, PZJG, ZXJG, ZXRQ, QZCSDD, BZRXM, BZJ,
+      ZXHZRQ, QZCSJCRQ
+      )
+    values (
+      #{bmsah}, #{tysah}, #{xyrbh}, #{sfsc}, #{cbdwBm}, #{cbdwMc}, #{fqdwbm}, #{fql}, #{cjsj}, #{zhxgsj},
+      #{qzcsDm}, #{qzcscqrq}, #{qzcsbh}, #{qzcsMc}, #{pzjg}, #{zxjg}, #{zxrq}, #{qzcsdd}, #{bzrxm}, #{bzj},
+      #{zxhzrq}, #{qzcsjcrq}
+      )
+  </insert>
+
+</mapper>

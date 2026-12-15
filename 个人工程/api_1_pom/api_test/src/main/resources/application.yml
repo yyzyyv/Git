@@ -1,0 +1,21 @@
+#server:
+#  port: 8080
+#
+#spring:
+#  application:
+#    name: spring-boot-analysis
+#  datasource:
+#    druid:
+#      url: jdbc:postgresql://118.89.134.250:5432/zgj_production?currentSchema=public&binaryTransfer=false
+#      username: postgres
+#      password: postgres
+#      driver-class-name: org.postgresql.Driver
+#
+#
+#mybatis:
+#  mapper-locations: classpath*:/mapper/**Mapper.xml
+##    - "classpath:com/bmsoft/*/*/mapper/mappings/*.xml"
+##    - "classpath:combmsoft/*/*/mapper/mappings/*.xml"
+##    - "classpath:mapper/*.xml"
+#  config-location: classpath:myBatis-Configuration.cfg.xml
+#

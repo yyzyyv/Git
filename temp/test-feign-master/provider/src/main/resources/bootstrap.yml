@@ -1,0 +1,18 @@
+server:
+  port: 9005
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/mysql?useUnicode=true&characterEncoding=UTF-8&serverTimezone=UTC
+    username: root
+    password: 111111
+  application:
+    name: feign-provider
+  cloud:
+    nacos:
+      discovery:
+        server-addr: localhost:8848
+        namespace: bb7738d3-56bd-440e-98bf-793c610c62c7
+      config:
+        server-addr: localhost:8848
+        namespace: bb7738d3-56bd-440e-98bf-793c610c62c7

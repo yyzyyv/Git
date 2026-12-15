@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bmsoft.analysis.sdAnalysisserver.mapper.TyyhDao">
+    <select id="queryDituData" resultType="java.util.Map" parameterType="java.lang.String">
+	${sql}
+	</select>
+    <select id="queryPieData" resultType="com.bmsoft.analysis.sdAnalysisserver.model.pieModel" parameterType="java.lang.String">
+	${sql}
+	</select>
+    <select id="getTyyhList" resultType="java.util.Map" parameterType="java.lang.String">
+		 ${sql}
+	</select>
+    <select id="querySql" resultType="java.util.Map" parameterType="java.lang.String">
+		select f_tyyw_tj_fxyp_sqlpz_tjsql('${bmId}','${dwbm}','${fdwbm}','','${dituType}','${startDate}','${endDate}') as sql from dual
+	</select>
+    <select id="querySqlBybm" resultType="java.util.Map" parameterType="java.lang.String">
+		select f_tyyw_tj_fxyp_sqlpz_tjpxsql('${bm}','${dwbm}','${fdwbm}','','${type}','${lx}','${startDate}','${endDate}') as sql from dual
+	</select>
+
+    <select id="newquerySqlBybm" resultType="java.util.Map" parameterType="java.lang.String">
+		select f_tyyw_mid_px('${bm}','${dwbm}','${fdwbm}','','${type}','${lx}','${startDate}','${endDate}') as sql from dual
+	</select>
+
+    <select id="queryPzb" resultType="java.util.Map" parameterType="java.lang.String">
+		 select distinct t.sqlpzbm from TYYW_TJ_FXYP_SQLPZ_GLXX t where t.bmdm in (${bmdm}) and t.mkbm = #{mkbm}
+	</select>
+
+    <select id="queryPzbQs" resultType="java.util.Map" parameterType="java.lang.String">
+		 select distinct t.* from TYYW_TJ_FXYP_SQLPZ_GLXX t where t.mkbm = #{mkbm} order by sqlpzbm
+	</select>
+
+    <select id="queryTjbmMapper" resultType="java.util.Map">
+		select rowid,t.* from MH_KEYMAPPER t
+	</select>
+
+    <select id="getPbData" resultType="java.util.Map" parameterType="java.lang.String">
+		<![CDATA[
+        select to_char(min_tjrq, 'yyyy') nf,
+        count(distinct case when gsbm = #{pbbm} then id end) dbzs,
+        count(distinct case when gsbm = #{bpbbm} then id end) bbzs
+        from
+        (select
+        id,
+        min_tjrq,
+        gsbm,
+        case
+         when cbdwbm = '371200' then
+           '370100'
+         when cbdwbm = '371202' then
+          '370114'
+         when cbdwbm = '371203' then
+          '370115'
+         else
+          cbdwbm
+        end as cbdwbm
+        from tyyw_mid_xyr where gsbm in (#{pbbm},#{bpbbm})
+        and min_tjrq >= add_months(trunc(sysdate, 'yyyy'), -48)
+        and max_tjrq <= add_months(trunc(sysdate, 'yyyy'), 12)
+        )
+      where cbdwbm like (case
+         when substr(#{dwbm}, 3, 4) = '0000' and #{fdwbm} = '100000' then
+		 substr(#{dwbm},1,2)||'%'
+         when substr(#{dwbm}, 5, 2) <> '00' or #{dwbm} = #{fdwbm} then #{dwbm}
+          else
+		 substr(#{dwbm},1,4)||'%' end
+		 )
+		group by to_char(min_tjrq,'yyyy')
+		order by nf asc
+        ]]>
+	</select>
+    <select id="getQsData" resultType="java.util.Map" parameterType="java.lang.String">
+		<![CDATA[
+                select to_char(min_tjrq, 'yyyy') nf,
+        count(distinct case when gsbm = #{qss} then id end) dbzs,
+        count(distinct case when gsbm = #{bqss} then id end) bbzs
+        from
+        (select
+        id,
+        min_tjrq,
+        gsbm,
+        case
+         when cbdwbm = '371200' then
+           '370100'
+         when cbdwbm = '371202' then
+          '370114'
+         when cbdwbm = '371203' then
+          '370115'
+         else
+          cbdwbm
+        end as cbdwbm
+        from tyyw_mid_xyr where gsbm in (#{qss},#{bqss})
+        and min_tjrq >= add_months(trunc(sysdate, 'yyyy'), -48)
+        and max_tjrq <= add_months(trunc(sysdate, 'yyyy'), 12)
+        )
+      where cbdwbm like (case
+         when substr(#{dwbm}, 3, 4) = '0000' and #{fdwbm} = '100000' then
+		 substr(#{dwbm},1,2)||'%'
+         when substr(#{dwbm}, 5, 2) <> '00' or #{dwbm} = #{fdwbm} then #{dwbm}
+          else
+		 substr(#{dwbm},1,4)||'%' end
+		 )
+		group by to_char(min_tjrq,'yyyy')
+		order by nf asc
+        ]]>
+	</select>
+    <select id="queryCaseTable" resultType="java.util.LinkedHashMap">
+       ${sql}
+	</select>
+
+    <select id="queryTableCount" resultType="java.lang.Integer">
+        ${sql}
+	</select>
+
+    <select id="queryDetailSql" resultType="java.util.Map" parameterType="java.util.Map">
+        select f_tyyw_tj_fxyp_sqlpz_tjmxsql(#{bmid},
+                                    #{dwbm},
+                                    #{fdwbm},
+                                    '',
+                                    #{bmdm},
+                                    #{lx},
+                                    #{qt},
+                                    #{dm},
+                                    #{startDate},
+                                    #{endDate}) as sql
+  from dual
+    </select>
+    <select id="queryXyrCaseTable" resultType="java.util.Map">
+		select a.bmsah || c.xyrbh id,
+       a.slrq min_tjrq,
+       a.ajmc,
+       a.slrq max_tjrq,
+       a.ysay_aymc aymc,
+       a.cbdw_bm cbdwbm,
+       a.cbr,
+       a.cbdw_mc cbdwmc,
+       a.ysay_aydm aydm,
+       nvl(a.zcjg_dwmc, a.ysdw_dwmc) ysdwmc,
+       c.sf_dm sfdm,
+       c.sf_mc sfmc,
+       c.xm,
+       (case c.sfzf when 'Y' then '是' when 'N' then '否' end ) as sfzf
+  from tyyw.tyyw_gg_ajjbxx a
+ inner join (select bmsah, sfsc
+               from tyyw.tyyw_zj_scdb
+             union all
+             select bmsah, sfsc from tyyw.tyyw_wj_scdb) b
+    on a.bmsah = b.bmsah
+ inner join tyyw.tyyw_gg_xyrjbxx c
+    on b.bmsah = c.bmsah
+ where a.sfsc = 'N'
+   and b.sfsc = 'N'
+   and c.sfsc = 'N'
+   and a.ajlb_bm in ('0201', '1701')
+	</select>
+    <select id="querySfzh" parameterType="java.lang.String" resultType="java.lang.String">
+        select sfzh from tyyw.xt_zzjg_rybm where dwbm = #{dwbm} and gh = #{gh}
+    </select>
+    <select id="queryDwbmAndGh" parameterType="String" resultType="map">
+            select dwbm,gh from tyyw.xt_zzjg_rybm where sfzh = #{sfzh}
+    </select>
+</mapper>

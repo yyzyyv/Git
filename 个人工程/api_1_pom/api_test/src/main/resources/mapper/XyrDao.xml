@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bmsoft.analysis.sdAnalysisserver.mapper.XyrDao">
+    <select id="xryJbxx" resultType="map" parameterType="String">
+        select a.bmsah,
+       b.xyrbh,
+       b.xm,
+       b.xb_mc,
+       b.mz_mc,
+       b.gj_mc,
+       b.zjhm,
+       b.csrq,
+       b.zasnl,
+       b.hjszd_mc,
+       b.zsd_mc,
+       decode(b.sfzt, 'Y', '是', '否') sfzt_mc,
+       decode(b.sfzf, 'Y', '是', '否') sfzf_mc,
+       a.ysay_aymc,
+       c.qk_mc,
+       c.lf_mc,
+       a.ysdw_dwmc
+  from tyyw.tyyw_gg_ajjbxx a
+ inner join tyyw.tyyw_gg_xyrjbxx b
+    on a.bmsah = b.bmsah
+  left join (select bmsah, xyrbh, qk_mc, lf_mc, sfsc
+               from tyyw.tyyw_zj_fzxyr
+             union all
+             select bmsah, xyrbh, qk_mc, lf_mc, sfsc
+               from tyyw.tyyw_wj_fzxyr
+             union all
+             select bmsah, xyrbh, qk_mc, lf_mc, sfsc
+               from tyyw.tyyw_gs_xyrqk
+             union all
+             select bmsah, xyrbh, qk_mc, lf_mc, sfsc
+               from tyyw.tyyw_gs_xyrqk) c
+    on b.bmsah = c.bmsah
+   and b.xyrbh = c.xyrbh
+   and c.sfsc = 'N'
+ where a.sfsc = 'N'
+   and b.sfsc = 'N'
+        and a.bmsah = #{bmsah}
+        and b.xyrbh = #{xyrbh}
+    </select>
+    <select id="xyrQzcs" resultType="map" parameterType="String">
+        select a.bmsah,
+       b.xyrbh,
+       b.xm,
+       c.qzcsbh,
+       to_char(c.qzcscqrq,'yyyy-MM-dd') qzcscqrq,
+       c.qzcs_mc,
+       c.pzjg,
+       c.qzcsbgly_mc,
+       c.zxjg,
+       c.qzcsdd,
+       c.bzrxm,
+       c.bzj
+  from tyyw.tyyw_gg_ajjbxx a
+ inner join tyyw.tyyw_gg_xyrjbxx b
+    on a.bmsah = b.bmsah
+  left join tyyw.tyyw_gg_qzcsqk c
+    on b.bmsah = c.bmsah
+   and b.xyrbh = c.xyrbh
+   and c.sfsc = 'N'
+ where a.sfsc = 'N'
+   and b.sfsc = 'N'
+   and a.bmsah = #{bmsah}
+   and b.xyrbh = #{xyrbh}
+    </select>
+    <select id="xyrTaQt" resultType="map" parameterType="String">
+    select a.bmsah, b.xyrbh, b.xm, b.zjhm
+      from tyyw.tyyw_gg_ajjbxx a
+     inner join tyyw.tyyw_gg_xyrjbxx b
+        on a.bmsah = b.bmsah
+     where a.sfsc = 'N'
+       and b.sfsc = 'N'
+       and a.bmsah = #{bmsah}
+    </select>
+    <select id="xyrGlaj" parameterType="String" resultType="map">
+        select a.bmsah,
+        a.ajlb_bm,
+        a.ajlb_mc,
+        a.ysay_aydm,
+        a.ysay_aymc,
+        a.ajmc,
+        a.cbdw_bm,
+        a.cbdw_mc,
+        a.cbbm_bm,
+        a.cbbm_mc,
+        a.cbr
+        from tyyw.tyyw_gg_ajjbxx a
+        where a.sfsc = 'N'
+        and a.bmsah in (select distinct bmsah
+        from tyyw.tyyw_gg_xyrjbxx
+        where zjhm = #{sfzh}
+        and bmsah != #{bmsah}
+        and sfsc = 'N')
+    </select>
+
+    <select id="xyrGlajList" parameterType="String" resultType="map">
+        select a.bmsah,
+        a.ajlb_bm,
+        a.ajlb_mc,
+        a.ysay_aydm,
+        a.ysay_aymc,
+        a.ajmc,
+        a.cbdw_bm,
+        a.cbdw_mc,
+        a.cbbm_bm,
+        a.cbbm_mc,
+        a.cbr,
+        case
+        when b.sfsc = 'N' then
+        '否'
+        when b.sfsc = 'Y' then
+        '是'
+        end sfsc,
+        b.zjhm,
+        b.xm,
+        b.xyrbh
+        from tyyw.tyyw_gg_ajjbxx a
+        left join tyyw.tyyw_gg_xyrjbxx b
+        on a.bmsah = b.bmsah
+        where a.sfsc = 'N'
+        and b.sfsc = 'N'
+        and b.ZJHM = #{sfzh}
+        and a.bmsah in (select distinct bmsah
+        from tyyw.tyyw_gg_xyrjbxx
+        where zjhm = #{sfzh}
+        and bmsah != #{bmsah}
+        and sfsc = 'N')
+    </select>
+</mapper>

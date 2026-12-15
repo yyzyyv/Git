@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bmsoft.analysis.criminalinspection.mapper.CrimeSpectionMapper">
+
+  <resultMap id="viewCrime" type="com.bmsoft.analysis.criminalinspection.model.CrimeSpection">
+    <result column="acceptance_sum" property="acceptanceSum" jdbcType="INTEGER"/>
+    <result column="conclude_sum" property="concludeSum" jdbcType="INTEGER"/>
+    <result column="caseSum" property="caseSum" jdbcType="INTEGER"/>
+    <result column="personSum" property="personSum" jdbcType="INTEGER"/>
+    <result column="province_name" property="provinceName" jdbcType="VARCHAR"/>
+    <result column="case_cause_name" property="caseCauseName" jdbcType="VARCHAR"/>
+    <result column="jdjz_flag" property="jdjzFlag" jdbcType="INTEGER"/>
+    <result column="ana_date" property="yearMonth" jdbcType="VARCHAR"/>
+  </resultMap>
+
+  <select id="selectViewCrime" resultMap="viewCrime">
+        SELECT acceptance_sum,conclude_sum from bsf_analysis_xjt
+
+</select>
+
+  <select id="getPkqk" resultMap="viewCrime">
+
+    SELECT sum(acceptance_sum) acceptance_sum,sum(conclude_sum) conclude_sum from bsf_analysis_xjt
+    where arrest_flag=0
+
+</select>
+
+  <select id="getQsqk" resultMap="viewCrime">
+
+    SELECT sum(acceptance_sum) acceptance_sum,sum(conclude_sum) conclude_sum from bsf_analysis_xjt
+    where sue_flag=0
+
+</select>
+
+  <select id="getAkqkztrs1" resultMap="viewCrime">
+
+    SELECT sum(acceptance_sum) +sum(conclude_sum) caseSum,sum(person_num) personSum from bsf_analysis_xjt
+    where reconsider_flag=0
+
+</select>
+  <select id="getAkqkztrs2" resultMap="viewCrime">
+
+    SELECT sum(acceptance_sum) +sum(conclude_sum) caseSum,sum(person_num) personSum from bsf_analysis_xjt
+    where recheck_flag=0
+
+</select>
+  <select id="getAkqkztrs3" resultMap="viewCrime">
+
+    SELECT sum(acceptance_sum) +sum(conclude_sum) caseSum,sum(person_num) personSum from bsf_analysis_xjt
+    where bbss_flag=0
+
+</select>
+  <select id="getAkqkztrs4" resultMap="viewCrime">
+
+    SELECT sum(acceptance_sum) +sum(conclude_sum) caseSum,sum(person_num) personSum from bsf_analysis_xjt
+    where dbss_flag=0
+</select>
+
+  <select id="getAkqkbtrs1" resultMap="viewCrime">
+
+    SELECT sum(conclude_sum) caseSum,sum(person_num) personSum from bsf_analysis_xjt
+    where sue_flag=1
+</select>
+  <select id="getAkqkbtrs2" resultMap="viewCrime">
+
+    SELECT sum(acceptance_sum)+sum(conclude_sum) caseSum,sum(person_num) personSum
+    from bsf_analysis_xjt
+    where sue_flag=1 and ftj_flag=0
+</select>
+  <select id="getAkqkbtrs3" resultMap="viewCrime">
+
+    SELECT sum(acceptance_sum)+sum(conclude_sum) caseSum,sum(person_num) personSum
+    from bsf_analysis_xjt
+    where sue_flag=0 and ftj_flag=0
+</select>
+  <select id="getAkqkbtrs4" resultMap="viewCrime">
+
+    SELECT sum(conclude_sum) caseSum,sum(person_num) personSum
+    from bsf_analysis_xjt
+    where sue_flag=0
+</select>
+
+  <select id="getGfajphqkdq" resultMap="viewCrime">
+
+    SELECT sum(acceptance_sum)+sum(conclude_sum) caseSum,province_name
+    from bsf_analysis_xjt
+    group by province_name order by caseSum desc
+
+</select>
+
+  <select id="getGfajphqkay" resultMap="viewCrime">
+
+    SELECT sum(acceptance_sum)+sum(conclude_sum) caseSum,case_cause_name
+    from bsf_analysis_xjt
+     group by case_cause_name order by caseSum desc
+</select>
+
+  <select id="getZchdjdqkOne" resultMap="viewCrime">
+
+    SELECT sum(acceptance_sum)+sum(conclude_sum) caseSum,jdjz_flag,ana_date
+    from bsf_analysis_xjt
+    where jd_status=0
+    group by jdjz_flag,ana_date
+
+</select>
+
+  <select id="getLajdqkOne" resultMap="viewCrime">
+
+
+    SELECT sum(acceptance_sum)+sum(conclude_sum) caseSum,jdjz_flag,ana_date
+    from bsf_analysis_xjt
+    where jd_status=1
+    group by jdjz_flag,ana_date
+</select>
+
+  <select id="getSpjdqkOne" resultMap="viewCrime">
+
+    SELECT sum(acceptance_sum)+sum(conclude_sum) caseSum,jdjz_flag,ana_date
+    from bsf_analysis_xjt
+    where jd_status=2
+    group by jdjz_flag,ana_date
+
+</select>
+
+</mapper>

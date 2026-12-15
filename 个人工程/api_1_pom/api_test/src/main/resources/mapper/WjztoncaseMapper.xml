@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bmsoft.analysis.wjztoncase.mapper.WjztoncaseMapper">
+
+  <resultMap id="targetResultMap" type="com.bmsoft.analysis.wjztoncase.model.TargetResultMap">
+    <result column="targetName" property="targetName" jdbcType="VARCHAR"/>
+    <result column="firstTargetName" property="firstTargetName" jdbcType="VARCHAR"/>
+    <result column="secondTargetName" property="secondTargetName" jdbcType="VARCHAR"/>
+    <result column="targetValue" property="targetValue" jdbcType="INTEGER"/>
+  </resultMap>
+
+  <insert id="insertAJJCXX" parameterType="com.bmsoft.analysis.wjztoncase.model.Test">
+
+    insert into TYYW_GG_AJJBXX (BMSAH,TYSAH,SFSC,SFYGXTSJ,CBDW_BM,CBDW_MC,FQDWBM,FQL,CJSJ,
+    ZHXGSJ,SLRQ,AJMC,AJLB_BM,AJLB_MC,YSAY_AYDM,YSAY_AYMC) values (
+
+    )
+
+  </insert>
+
+
+  <select id="getAcceptCaseCount"
+    parameterType="com.bmsoft.analysis.wjztoncase.model.WjztoncaseRequestDTO"
+    resultType="java.lang.Integer">
+    select COUNT(DISTINCT BMSAH) from TYYW_GG_AJJBXX A
+    INNER JOIN DIM_AJLB B ON A.AJLB_BM=B.AJLBBM
+    INNER JOIN DIM_ORGNAZITION_QG C ON A.CBDW_BM=C.ORG_LEV4_CODE
+    INNER JOIN DIM_AY D ON A.YSAY_AYDM=D.DM3
+    WHERE AJLB_BM='0301'
+    <if test="regionCode != null and regionCode != '' ">
+        and ORG_LEV4_CODE = #{regionCode}
+    </if>
+    <if test="cityCode != null and cityCode != '' ">
+        and ORG_LEV3_CODE = #{cityCode}
+    </if>
+    <if test="provinceCode != null and provinceCode != '' ">
+        and ORG_LEV2_CODE = #{provinceCode}
+    </if>
+    AND YSAY_AYDM='9903102470000'
+    AND (SLRQ &gt;= #{beginTime} AND SLRQ &lt; #{endTime})
+  </select>
+  <select id="getActionCaseCount"
+    parameterType="com.bmsoft.analysis.wjztoncase.model.WjztoncaseRequestDTO"
+    resultType="java.lang.Integer">
+    select COUNT(DISTINCT A.BMSAH) from TYYW_GG_AJJBXX A
+    inner join TYYW_GG_XYRJBXX b on A.bmsah = b.bmsah
+    inner join TYYW_GS_XYRQK c on b.bmsah = c.bmsah and b.xyrbh = c.xyrbh
+    inner join TYYW_GS_SCQS D on A.bmsah = D.bmsah
+    INNER JOIN DIM_ORGNAZITION_QG E ON A.CBDW_BM=E.ORG_LEV4_CODE
+    INNER JOIN DIM_AJLB G ON A.AJLB_BM=G.AJLBBM
+    INNER JOIN DIM_AY F ON A.YSAY_AYDM=F.DM3
+    WHERE AJLB_BM='0301'
+    <if test="regionCode != null and regionCode != '' ">
+        and ORG_LEV4_CODE = #{regionCode}
+    </if>
+    <if test="cityCode != null and cityCode != '' ">
+        and ORG_LEV3_CODE = #{cityCode}
+    </if>
+    <if test="provinceCode != null and provinceCode != '' ">
+        and ORG_LEV2_CODE = #{provinceCode}
+    </if>
+    AND YSAY_AYDM='9903102470000'
+    AND (c.SJRQ &gt;= #{beginTime} AND c.SJRQ &lt;= #{endTime})
+    AND SJQK_MC='起诉'
+  </select>
+  <select id="getNoActionCaseCount"
+    parameterType="com.bmsoft.analysis.wjztoncase.model.WjztoncaseRequestDTO"
+    resultType="java.lang.Integer">
+    select COUNT(DISTINCT A.BMSAH) from TYYW_GG_AJJBXX A
+    INNER JOIN TYYW_GS_SCQS B ON A.BMSAH=B.BMSAH
+    INNER JOIN TYYW_GG_XYRJBXX C ON A.BMSAH=C.BMSAH
+    INNER JOIN TYYW_GS_XYRQK D ON C.BMSAH=D.BMSAH AND C.XYRBH=D.XYRBH
+    INNER JOIN DIM_ORGNAZITION_QG E ON A.CBDW_BM=E.ORG_LEV4_CODE
+    INNER JOIN DIM_AJLB G ON A.AJLB_BM=G.AJLBBM
+    INNER JOIN DIM_AY F ON A.YSAY_AYDM=F.DM3
+    WHERE AJLB_BM='0301'
+    <if test="regionCode != null and regionCode != '' ">
+        and ORG_LEV4_CODE = #{regionCode}
+    </if>
+    <if test="cityCode != null and cityCode != '' ">
+        and ORG_LEV3_CODE = #{cityCode}
+    </if>
+    <if test="provinceCode != null and provinceCode != '' ">
+        and ORG_LEV2_CODE = #{provinceCode}
+    </if>
+    AND YSAY_AYDM='9903102470000'
+    AND (B.SJRQ &gt;= #{beginTime} AND B.SJRQ &lt;= #{endTime})
+    AND SJQK_MC LIKE '%不起诉%'
+  </select>
+  <select id="getRecallActionCaseCount"
+    parameterType="com.bmsoft.analysis.wjztoncase.model.WjztoncaseRequestDTO"
+    resultType="java.lang.Integer">
+    select COUNT(DISTINCT A.BMSAH) from TYYW_GG_AJJBXX A
+    inner join TYYW_GG_XYRJBXX b on A.bmsah = b.bmsah
+    inner join TYYW_GS_XYRQK c on b.bmsah = c.bmsah and b.xyrbh = c.xyrbh
+    INNER JOIN DIM_ORGNAZITION_QG D ON A.CBDW_BM=D.ORG_LEV4_CODE
+    INNER JOIN DIM_AY E ON A.YSAY_AYDM=E.DM3
+    <if test="regionCode != null and regionCode != '' ">
+        and ORG_LEV4_CODE = #{regionCode}
+    </if>
+    <if test="cityCode != null and cityCode != '' ">
+        and ORG_LEV3_CODE = #{cityCode}
+    </if>
+    <if test="provinceCode != null and provinceCode != '' ">
+        and ORG_LEV2_CODE = #{provinceCode}
+    </if>
+    AND YSAY_AYDM='9903102470000'
+    AND (CHQSRQ &gt;= #{beginTime} AND CHQSRQ &lt;= #{endTime})
+  </select>
+  <select id="getOpposeActionCaseCount"
+    parameterType="com.bmsoft.analysis.wjztoncase.model.WjztoncaseRequestDTO"
+    resultType="java.lang.Integer">
+    SELECT SUM(s.SL) FROM (
+    select COUNT(DISTINCT A.BMSAH) SL from TYYW_GG_AJJBXX A
+    inner join TYYW_GS_SCQS B on A.bmsah = B.bmsah
+    INNER JOIN DIM_ORGNAZITION_QG C ON A.CBDW_BM=C.ORG_LEV4_CODE
+    INNER JOIN DIM_AY D ON A.YSAY_AYDM=D.DM3
+    <if test="regionCode != null and regionCode != '' ">
+        and ORG_LEV4_CODE = #{regionCode}
+    </if>
+    <if test="cityCode != null and cityCode != '' ">
+        and ORG_LEV3_CODE = #{cityCode}
+    </if>
+    <if test="provinceCode != null and provinceCode != '' ">
+        and ORG_LEV2_CODE = #{provinceCode}
+    </if>
+    AND YSAY_AYDM='9903102470000'
+    AND (TCKSRQ &gt;= #{beginTime} AND TCKSRQ &lt;= #{endTime})
+    UNION ALL
+    select COUNT(DISTINCT A.BMSAH) SL from TYYW_GG_AJJBXX A
+    INNER JOIN DIM_ORGNAZITION_QG C ON A.CBDW_BM=C.ORG_LEV4_CODE
+    INNER JOIN DIM_AJLB G ON A.AJLB_BM=G.AJLBBM
+    INNER JOIN DIM_AY D ON A.YSAY_AYDM=D.DM3
+    WHERE AJLB_BM='0304'
+    <if test="regionCode != null and regionCode != '' ">
+        and ORG_LEV4_CODE = #{regionCode}
+    </if>
+    <if test="cityCode != null and cityCode != '' ">
+        and ORG_LEV3_CODE = #{cityCode}
+    </if>
+    <if test="provinceCode != null and provinceCode != '' ">
+        and ORG_LEV2_CODE = #{provinceCode}
+    </if>
+    AND YSAY_AYDM='9903102470000'
+    AND (SLRQ &gt;= ${beginTime} AND SLRQ &lt;= ${endTime})
+    ) s
+  </select>
+
+
+  <select id="getAcceptCaseCountAnalysis"
+    parameterType="com.bmsoft.analysis.wjztoncase.model.WxjsRequestDTO"
+    resultMap="targetResultMap">
+    select COUNT(DISTINCT BMSAH) targetValue,
+    ${analysisTargetCode}
+    from TYYW_GG_AJJBXX A
+    INNER JOIN DIM_AJLB B ON A.AJLB_BM=B.AJLBBM
+    INNER JOIN DIM_ORGNAZITION_QG C ON A.CBDW_BM=C.ORG_LEV4_CODE
+    INNER JOIN DIM_AY D ON A.YSAY_AYDM=D.DM3
+    WHERE AJLB_BM='0301'
+    <if test="regionCode != null and regionCode != '' ">
+        and ORG_LEV4_CODE = #{regionCode}
+    </if>
+    <if test="cityCode != null and cityCode != '' ">
+        and ORG_LEV3_CODE = #{cityCode}
+    </if>
+    <if test="provinceCode != null and provinceCode != '' ">
+        and ORG_LEV2_CODE = #{provinceCode}
+    </if>
+    AND YSAY_AYDM='9903102470000'
+    AND (SLRQ &gt;= #{beginTime} AND SLRQ &lt; #{endTime})
+    <if test="analysisConditon != null and analysisConditon != '' ">
+
+      ${analysisConditon}
+    </if>
+  </select>
+
+
+  <select id="getActionCaseCountAnalysis"
+    parameterType="com.bmsoft.analysis.wjztoncase.model.WxjsRequestDTO"
+    resultMap="targetResultMap">
+    select COUNT(DISTINCT A.BMSAH)  targetValue,
+    ${analysisTargetCode}
+    from TYYW_GG_AJJBXX A
+    inner join TYYW_GG_XYRJBXX b on A.bmsah = b.bmsah
+    inner join TYYW_GS_XYRQK c on b.bmsah = c.bmsah and b.xyrbh = c.xyrbh
+    inner join TYYW_GS_SCQS D on A.bmsah = D.bmsah
+    INNER JOIN DIM_ORGNAZITION_QG E ON A.CBDW_BM=E.ORG_LEV4_CODE
+    <if test="regionCode != null and regionCode != '' ">
+        and E.ORG_LEV4_CODE = #{regionCode}
+    </if>
+    <if test="cityCode != null and cityCode != '' ">
+        and E.ORG_LEV3_CODE = #{cityCode}
+    </if>
+    <if test="provinceCode != null and provinceCode != '' ">
+        and E.ORG_LEV2_CODE = #{provinceCode}
+    </if>
+
+    INNER JOIN DIM_AJLB G ON A.AJLB_BM=G.AJLBBM
+    INNER JOIN DIM_AY F ON A.YSAY_AYDM=F.DM3
+    WHERE AJLB_BM='0301'
+    AND YSAY_AYDM='9903102470000'
+    AND (c.SJRQ &gt;= #{beginTime} AND c.SJRQ &lt;= #{endTime})
+    AND SJQK_MC='起诉'
+    <if test="analysisConditon != null and analysisConditon != '' ">
+
+      ${analysisConditon}
+    </if>
+  </select>
+
+</mapper>

@@ -1,0 +1,1485 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bmsoft.analysis.sdAnalysisserver.mapper.TsfxDwglDao">
+    <resultMap id="resultMap" type="java.util.Map">
+        <result column="FLBM" property="flbm"></result>
+        <result column="QZDMMS" property="qzdmms"></result>
+        <result column="NLBM" property="nlbm"></result>
+        <result column="SFYE" property="sfye"></result>
+        <result column="ZGXLBM" property="zgxlbm"></result>
+        <result column="DWBM" property="dwbm"></result>
+        <result column="ZZMMBM" property="zzmmbm"></result>
+        <result column="SWBM" property="swbm"></result>
+        <result column="ZBQKBM" property="zbqkbm"></result>
+        <result column="NAME" property="name"></result>
+        <result column="VALUE" property="value"></result>
+        <result column="JCBM" property="jcbm"></result>
+        <result column="BMBM" property="bmbm"></result>
+    </resultMap>
+
+    <resultMap id="countMap" type="java.util.Map">
+        <result column="DWJSCOUNT" property="dwjsCount"></result>
+        <result column="SFYE" property="sfye"></result>
+        <result column="DWJSYECOUNT" property="dwjsyeCount"></result>
+        <result column="DYCOUNT" property="dycount"></result>
+        <result column="ZZMMBM" property="zzmmbm"></result>
+        <result column="DYCOUNT" property="dycount"></result>
+        <result column="DYCOUNT1" property="dycount1"></result>
+        <result column="ZBQKBM" property="zbqkbm"></result>
+        <result column="DYCOUNT2" property="dycount2"></result>
+        <result column="DYCOUNT3" property="dycount3"></result>
+    </resultMap>
+
+    <resultMap id="jcMap" type="java.util.Map">
+        <result column="JCBM" property="jcbm"></result>
+        <result column="JCMC" property="jcmc"></result>
+        <result column="XM" property="xm"></result>
+        <result column="BMBM" property="bmbm"></result>
+        <result column="BMMC" property="bmmc"></result>
+        <result column="DWBM" property="dwbm"></result>
+        <result column="DWMC" property="dwmc"></result>
+        <result column="JC" property="jc"></result>
+        <result column="JCPZSJ" property="jcpzsj"></result>
+        <result column="JCPZJG" property="jcpzjg"></result>
+        <result column="JCPZFW" property="jcpzfw"></result>
+    </resultMap>
+
+    <resultMap id="loginMap" type="java.util.Map">
+        <result column="CARDID" property="cardId"></result>
+        <result column="USERID" property="userId"></result>
+        <result column="USERNAME" property="username"></result>
+        <result column="DWBM" property="dwbm"></result>
+        <result column="GH" property="gh"></result>
+    </resultMap>
+
+    <select id="dwglLogin" resultMap="loginMap" parameterType="String">
+        select a0173 cardId,a0173 userId,a0101 username,B0110 dwbm from sdqz_a001 where a0173=#{cardId}
+    </select>
+    <select id="dwCount" resultMap="countMap" parameterType="String">
+        select count(*) as dwjsCount from sdqz_a001 a
+        left join
+        (SELECT *
+        FROM (select A0100,
+        E0901,
+        E0904,
+        A0907,
+        A0937,
+        A0909,
+        ROW_NUMBER() OVER(PARTITION BY A0100 ORDER BY(CASE
+        WHEN A0937 = '2' THEN
+        'Z'
+        WHEN A0937 = '1' THEN
+        'Y'
+        WHEN A0937 = '9' THEN
+        'X'
+        else
+        'W'
+        END) DESC, A0913 DESC NULLS LAST, ID ASC NULLS LAST) ORDER_NUMBER
+        FROM SDQZ_A009) T
+        WHERE ORDER_NUMBER = 1) d--职务信息，用于关联单位
+        on a.a0100=d.a0100
+        left join sdqz_b001 e
+        on e.b0100=d.E0904
+        WHERE a.TypeID = 'A001'
+        <if test="type==2">
+            and e.pptr=#{dwbm}
+        </if>
+        <if test="type==3">
+            and e.b0100=#{dwbm}
+        </if>
+    </select>
+
+    <select id="dwyeCount" resultMap="countMap" parameterType="String">
+        select '1' sfye,count(*) dwjsyeCount
+        from sdqz_a001 a
+        left JOIN (SELECT DISTINCT QZDMLB, QZDM, QZDMMS
+        FROM CDC_ZDDY
+        WHERE QZDMLB = 'AACA'
+        AND QZDM NOT LIKE 'F%') DQ
+        ON DQ.QZDM = A.A01BA
+        left join
+        (SELECT *
+        FROM (select A0100,
+        E0901,
+        E0904,
+        A0907,
+        A0937,
+        A0909,
+        ROW_NUMBER() OVER(PARTITION BY A0100 ORDER BY(CASE
+        WHEN A0937 = '2' THEN
+        'Z'
+        WHEN A0937 = '1' THEN
+        'Y'
+        WHEN A0937 = '9' THEN
+        'X'
+        else
+        'W'
+        END) DESC, A0913 DESC NULLS LAST, ID ASC NULLS LAST) ORDER_NUMBER
+        FROM SDQZ_A009) T
+        WHERE ORDER_NUMBER = 1) d
+        on a.a0100=d.a0100
+        left join sdqz_b001 e
+        on e.b0100=d.E0904
+        where a.TypeID = 'A001'
+        and a.E0131 like '%检察官%'
+        and DQ.QZDM = '01'
+        <if test="type==2">
+            and e.pptr=#{dwbm}
+        </if>
+        <if test="type==3">
+            and e.b0100=#{dwbm}
+        </if>
+    </select>
+
+    <select id="dyCount" resultMap="countMap" parameterType="String">
+        select '01' zzmmbm,count(*) dyCount
+        from sdqz_a001 a
+        left JOIN (SELECT DISTINCT QZDMLB, QZDM, QZDMMS
+        FROM CDC_ZDDY
+        WHERE QZDMLB = 'AT'
+        AND QZDM NOT LIKE 'F%') H
+        ON H.QZDM = A.E0127
+        left join
+        (SELECT *
+        FROM (select A0100,
+        E0901,
+        E0904,
+        A0907,
+        A0937,
+        A0909,
+        ROW_NUMBER() OVER(PARTITION BY A0100 ORDER BY(CASE
+        WHEN A0937 = '2' THEN
+        'Z'
+        WHEN A0937 = '1' THEN
+        'Y'
+        WHEN A0937 = '9' THEN
+        'X'
+        else
+        'W'
+        END) DESC, A0913 DESC NULLS LAST, ID ASC NULLS LAST) ORDER_NUMBER
+        FROM SDQZ_A009) T
+        WHERE ORDER_NUMBER = 1) d
+        on a.a0100=d.a0100
+        left join sdqz_b001 e
+        on e.b0100=d.E0904
+        where H.QZDM = '01'
+        and a.TypeID = 'A001'
+        <if test="type==2">
+            and e.pptr=#{dwbm}
+        </if>
+        <if test="type==3">
+            and e.b0100=#{dwbm}
+        </if>
+    </select>
+
+    <select id="dyCount1" parameterType="String" resultMap="countMap">
+        select '01' zzmmbm,'01' zbqkbm,count(*) dyCount1
+        from sdqz_a001 a
+        left JOIN (SELECT DISTINCT QZDMLB, QZDM, QZDMMS
+        FROM CDC_ZDDY
+        WHERE QZDMLB = 'AT'
+        AND QZDM NOT LIKE 'F%') H
+        ON H.QZDM = A.E0127
+        left join
+        (SELECT *
+        FROM (select A0100,
+        E0901,
+        E0904,
+        A0907,
+        A0937,
+        A0909,
+        ROW_NUMBER() OVER(PARTITION BY A0100 ORDER BY(CASE
+        WHEN A0937 = '2' THEN
+        'Z'
+        WHEN A0937 = '1' THEN
+        'Y'
+        WHEN A0937 = '9' THEN
+        'X'
+        else
+        'W'
+        END) DESC, A0913 DESC NULLS LAST, ID ASC NULLS LAST) ORDER_NUMBER
+        FROM SDQZ_A009) T
+        WHERE ORDER_NUMBER = 1) d
+        on a.a0100=d.a0100
+        left join sdqz_b001 e
+        on e.b0100=d.E0904
+        where H.QZDM = '01'
+        and a.TypeID = 'A001'
+        and (a.A01AO = '01'
+        or a.A01AO = '05')
+        <if test="type==2">
+            and e.pptr=#{dwbm}
+        </if>
+        <if test="type==3">
+            and e.b0100=#{dwbm}
+        </if>
+   </select>
+
+    <select id="dyCount2" parameterType="String" resultMap="countMap">
+        select '01' zzmmbm,'02' zbqkbm,count(*) dyCount2
+        from sdqz_a001 a
+        left JOIN (SELECT DISTINCT QZDMLB, QZDM, QZDMMS
+        FROM CDC_ZDDY
+        WHERE QZDMLB = 'AT'
+        AND QZDM NOT LIKE 'F%') H
+        ON H.QZDM = A.E0127
+        left join
+        (SELECT *
+        FROM (select A0100,
+        E0901,
+        E0904,
+        A0907,
+        A0937,
+        A0909,
+        ROW_NUMBER() OVER(PARTITION BY A0100 ORDER BY(CASE
+        WHEN A0937 = '2' THEN
+        'Z'
+        WHEN A0937 = '1' THEN
+        'Y'
+        WHEN A0937 = '9' THEN
+        'X'
+        else
+        'W'
+        END) DESC, A0913 DESC NULLS LAST, ID ASC NULLS LAST) ORDER_NUMBER
+        FROM SDQZ_A009) T
+        WHERE ORDER_NUMBER = 1) d
+        on a.a0100=d.a0100
+        left join sdqz_b001 e
+        on e.b0100=d.E0904
+        where H.QZDM = '01'
+        and a.TypeID = 'A001'
+        and  substr(a.A01AO,0,2)='02'
+        <if test="type==2">
+            and e.pptr=#{dwbm}
+        </if>
+        <if test="type==3">
+            and e.b0100=#{dwbm}
+        </if>
+    </select>
+
+    <select id="dyCount3" parameterType="String" resultMap="countMap">
+        select '01' zzmmbm,'06' zbqkbm,count(*) dyCount3
+        from sdqz_a001 a
+        JOIN (SELECT DISTINCT QZDMLB, QZDM, QZDMMS
+        FROM CDC_ZDDY
+        WHERE QZDMLB = 'AT'
+        AND QZDM NOT LIKE 'F%') H
+        ON H.QZDM = A.E0127
+        inner join
+        (SELECT *
+        FROM (select A0100,
+        E0901,
+        E0904,
+        A0907,
+        A0937,
+        A0909,
+        ROW_NUMBER() OVER(PARTITION BY A0100 ORDER BY(CASE
+        WHEN A0937 = '2' THEN
+        'Z'
+        WHEN A0937 = '1' THEN
+        'Y'
+        WHEN A0937 = '9' THEN
+        'X'
+        else
+        'W'
+        END) DESC, A0913 DESC NULLS LAST, ID ASC NULLS LAST) ORDER_NUMBER
+        FROM SDQZ_A009) T
+        WHERE ORDER_NUMBER = 1) d
+        on a.a0100=d.a0100
+        inner join sdqz_b001 e
+        on e.b0100=d.E0904
+        where H.QZDM = '01'
+        and a.TypeID = 'A001'
+        and a.A01AO = '06'
+        <if test="type==2">
+            and e.pptr=#{dwbm}
+        </if>
+        <if test="type==3">
+            and e.b0100=#{dwbm}
+        </if>
+    </select>
+
+
+    <select id="queryP1" resultMap="resultMap" parameterType="String">
+        select code flbm,QZDMMS name,value
+        from (select code, count(*) value
+        from (select substr(a.A01BA, 0, 2) code
+        from sdqz_a001 a
+        inner join (SELECT *
+        FROM (select A0100,
+        E0901,
+        E0904,
+        A0907,
+        A0937,
+        A0909,
+        ROW_NUMBER() OVER(PARTITION BY A0100 ORDER BY(CASE
+        WHEN A0937 = '2' THEN
+        'Z'
+        WHEN A0937 = '1' THEN
+        'Y'
+        WHEN A0937 = '9' THEN
+        'X'
+        else
+        'W'
+        END) DESC, A0913 DESC NULLS LAST, ID ASC NULLS LAST) ORDER_NUMBER
+        FROM SDQZ_A009) T
+        WHERE ORDER_NUMBER = 1) d
+        on a.a0100 = d.a0100
+        <if test="type==1">
+            where a.Typeid='A001'
+        </if>
+        <if test="type==2">
+            inner join sdqz_b001 f
+            on f.b0100=d.E0904
+            where a.TypeID = 'A001' and f.pptr=#{dwbm}
+        </if>
+        <if test="type==3">
+            inner join sdqz_b001 f
+            on f.b0100=d.E0904
+            where a.TypeID = 'A001' and f.b0100=#{dwbm}
+        </if>
+        ) b
+        group by code) c
+        inner join (SELECT DISTINCT QZDMLB, QZDM, QZDMMS
+        FROM CDC_ZDDY
+        WHERE QZDMLB = 'AACA'
+        AND QZDM NOT LIKE 'F%') f
+        on c.code = f.qzdm
+    </select>
+
+
+    <select id="queryP2" resultMap="resultMap" parameterType="String">
+        select flbm,qzdmms name,value from
+        (
+        select a.A01BA flbm ,count(*) value from sdqz_a001 a
+        inner join
+        (SELECT *
+        FROM (select A0100,
+        E0901,
+        E0904,
+        A0907,
+        A0937,
+        A0909,
+        ROW_NUMBER() OVER(PARTITION BY A0100 ORDER BY(CASE
+        WHEN A0937 = '2' THEN
+        'Z'
+        WHEN A0937 = '1' THEN
+        'Y'
+        WHEN A0937 = '9' THEN
+        'X'
+        else
+        'W'
+        END) DESC, A0913 DESC NULLS LAST, ID ASC NULLS LAST) ORDER_NUMBER
+        FROM SDQZ_A009) T
+        WHERE ORDER_NUMBER = 1) d
+        on a.a0100=d.a0100
+        left join sdqz_b001 e
+        on e.b0100=d.E0904
+        where substr(a.A01BA, 0, 2) = '02' and a.Typeid='A001'
+        <if test="type==2">
+            and e.pptr=#{dwbm}
+        </if>
+        <if test="type==3">
+            and e.b0100=#{dwbm}
+        </if>
+        group by A01BA
+        ) f
+        inner join (SELECT DISTINCT QZDMLB, QZDM, QZDMMS
+        FROM CDC_ZDDY
+        WHERE QZDMLB = 'AACA'
+        AND QZDM NOT LIKE 'F%') b
+        on f.flbm=b.qzdm
+    </select>
+
+
+
+    <select id="queryP3" parameterType="String" resultMap="resultMap">
+        select zbqkbm,QZDMMS name,value from
+        (select substr(a.A01AO,0,2) zbqkbm, count(*) value
+        from sdqz_a001 a
+        inner join
+        (SELECT *
+        FROM (select A0100,
+        E0901,
+        E0904,
+        A0907,
+        A0937,
+        A0909,
+        ROW_NUMBER() OVER(PARTITION BY A0100 ORDER BY(CASE
+        WHEN A0937 = '2' THEN
+        'Z'
+        WHEN A0937 = '1' THEN
+        'Y'
+        WHEN A0937 = '9' THEN
+        'X'
+        else
+        'W'
+        END) DESC, A0913 DESC NULLS LAST, ID ASC NULLS LAST) ORDER_NUMBER
+        FROM SDQZ_A009) T
+        WHERE ORDER_NUMBER = 1) d
+        on a.a0100=d.a0100
+        inner join sdqz_b001 e
+        on e.b0100=d.E0904
+        where a.typeid='A001'
+        <if test="type==2">
+            and e.pptr=#{dwbm}
+        </if>
+        <if test="type==3">
+            and e.b0100=#{dwbm}
+        </if>
+        group by substr(a.A01AO,0,2)) f
+        inner join (SELECT DISTINCT QZDMLB, QZDM, QZDMMS
+        FROM CDC_ZDDY
+        WHERE QZDMLB = 'AABM'
+        AND QZDM NOT LIKE 'F%') b
+        on f.zbqkbm = b.QZDM
+    </select>
+
+
+
+    <select id="queryP4" parameterType="String" resultMap="resultMap">
+        <if test="type==1">
+            select '1' sfye,dwbm,decode(h.B01B2,null,h.B0105,h.B01B2) name,value from
+            (
+            select substr(c.B0100,0,9) dwbm,count(*) value
+            from sdqz_a001 a
+            inner JOIN (SELECT DISTINCT QZDMLB, QZDM, QZDMMS
+            FROM CDC_ZDDY
+            WHERE QZDMLB = 'AACA'
+            AND QZDM NOT LIKE 'F%') DQ
+            ON DQ.QZDM = A.A01BA
+            INNER JOIN (SELECT *
+            FROM (select A0100,
+            E0901,
+            E0904,
+            A0907,
+            A0937,
+            A0909,
+            ROW_NUMBER() OVER(PARTITION BY A0100 ORDER BY(CASE
+            WHEN A0937 = '2' THEN
+            'Z'
+            WHEN A0937 = '1' THEN
+            'Y'
+            WHEN A0937 = '9' THEN
+            'X'
+            else
+            'W'
+            END) DESC, A0913 DESC NULLS LAST, ID ASC NULLS LAST) ORDER_NUMBER
+            FROM SDQZ_A009) T
+            WHERE ORDER_NUMBER = 1) B
+            ON A.A0100 = B.A0100
+            left JOIN SDQZ_B001 C
+            ON B.E0904 = C.B0100
+            where a.TypeID = 'A001'
+            and c.B0105 is not null
+            and a.E0131 like '%检察官%'
+            and DQ.QZDM = '01'
+            group by substr(c.B0100,0,9)
+            ) f
+            left join SDQZ_B001 h
+            on f.dwbm=h.b0100
+            order by dwbm
+        </if>
+        <if test="type==2||type==3">
+            select '1' sfye,dwbm,decode(h.B01B2,null,h.B0105,h.B01B2) name,value from
+            (
+            select c.b0100 dwbm, count(*) value
+            from sdqz_a001 a
+            LEFT JOIN (SELECT DISTINCT QZDMLB, QZDM, QZDMMS
+            FROM CDC_ZDDY
+            WHERE QZDMLB = 'AACA'
+            AND QZDM NOT LIKE 'F%') DQ
+            ON DQ.QZDM = A.A01BA
+            INNER JOIN (SELECT *
+            FROM (select A0100,
+            E0901,
+            E0904,
+            A0907,
+            A0937,
+            A0909,
+            ROW_NUMBER() OVER(PARTITION BY A0100 ORDER BY(CASE
+            WHEN A0937 = '2' THEN
+            'Z'
+            WHEN A0937 = '1' THEN
+            'Y'
+            WHEN A0937 = '9' THEN
+            'X'
+            else
+            'W'
+            END) DESC, A0913 DESC NULLS LAST, ID ASC NULLS LAST) ORDER_NUMBER
+            FROM SDQZ_A009) T
+            WHERE ORDER_NUMBER = 1) B
+            ON A.A0100 = B.A0100
+            LEFT JOIN SDQZ_B001 C
+            ON B.E0904 = C.B0100
+            where a.TypeID = 'A001'
+            and c.B0105 is not null
+            and a.E0131 like '%检察官%'
+            and DQ.QZDM = '01'
+            <if test="type==2">
+                and c.pptr=#{dwbm}
+            </if>
+            <if test="type==3">
+                and c.b0100=#{dwbm}
+            </if>
+            group by c.b0100
+            ) f
+            LEFT join SDQZ_B001 h
+            on f.dwbm=h.b0100
+            order by dwbm
+        </if>
+    </select>
+
+    <select id="queryP5" parameterType="String" resultMap="resultMap">
+        select
+        '1' sfye,
+        case
+        when nlbm ='1' then
+        '30岁以下'
+        when nlbm ='2' then
+        '31-40岁'
+        when nlbm ='3' then
+        '41-50岁'
+        when nlbm ='4' then
+        '51岁以上'
+        end name,nlbm,value
+        from (
+        select
+        case
+        when E0141 &lt;= 30 then
+        '1'
+        when E0141 between 31 and 40 then
+        '2'
+        when E0141 between 41 and 50 then
+        '3'
+        when E0141 > 50 then
+        '4'
+        end nlbm,
+        count(*) value
+        from sdqz_a001 a
+        inner JOIN (SELECT DISTINCT QZDMLB, QZDM, QZDMMS
+        FROM CDC_ZDDY
+        WHERE QZDMLB = 'AACA'
+        AND QZDM NOT LIKE 'F%') DQ
+        ON DQ.QZDM = A.A01BA
+        inner join (SELECT *
+        FROM (select A0100,
+        E0901,
+        E0904,
+        A0907,
+        A0937,
+        A0909,
+        ROW_NUMBER() OVER(PARTITION BY A0100 ORDER BY(CASE
+        WHEN A0937 = '2' THEN
+        'Z'
+        WHEN A0937 = '1' THEN
+        'Y'
+        WHEN A0937 = '9' THEN
+        'X'
+        else
+        'W'
+        END) DESC, A0913 DESC NULLS LAST, ID ASC NULLS LAST) ORDER_NUMBER
+        FROM SDQZ_A009) T
+        WHERE ORDER_NUMBER = 1) d
+        on a.a0100 = d.a0100
+        inner join sdqz_b001 e
+        on e.b0100 = d.E0904
+        where a.TypeID = 'A001'
+        and a.E0131 like '%检察官%'
+        and DQ.QZDM = '01'
+        <if test="type==2">
+            and e.pptr = #{dwbm}
+        </if>
+        <if test="type==3">
+            and e.B0100 = #{dwbm}
+        </if>
+        group by
+        case when E0141 &lt;= 30 then
+        '1'
+        when E0141 between 31 and 40 then
+        '2'
+        when E0141 between 41 and 50 then
+        '3'
+        when E0141 > 50 then
+        '4'
+        end )
+    </select>
+
+    <select id="queryP6" parameterType="String" resultMap="resultMap">
+        select
+        c.QZDMMS name,value,'1' sfye,ZGXLBM
+        from
+        (
+        select
+        substr(a.E0174,0,1) ZGXLBM,count(*) value
+        from sdqz_a001 a
+        inner JOIN (SELECT DISTINCT QZDMLB, QZDM, QZDMMS
+        FROM CDC_ZDDY
+        WHERE QZDMLB = 'AACA'
+        AND QZDM NOT LIKE 'F%') DQ
+        ON DQ.QZDM = A.A01BA
+        inner join (SELECT *
+        FROM (select A0100,
+        E0901,
+        E0904,
+        A0907,
+        A0937,
+        A0909,
+        ROW_NUMBER() OVER(PARTITION BY A0100 ORDER BY(CASE
+        WHEN A0937 = '2' THEN
+        'Z'
+        WHEN A0937 = '1' THEN
+        'Y'
+        WHEN A0937 = '9' THEN
+        'X'
+        else
+        'W'
+        END) DESC, A0913 DESC NULLS LAST, ID ASC NULLS LAST) ORDER_NUMBER
+        FROM SDQZ_A009) T
+        WHERE ORDER_NUMBER = 1) d
+        on a.a0100 = d.a0100
+        left join sdqz_b001 e
+        on e.b0100 = d.E0904
+        where a.TypeID = 'A001'
+        and a.E0131 like '%检察官%'
+        and DQ.QZDM = '01'
+        <if test="type==2">
+            and e.pptr = #{dwbm}
+        </if>
+        <if test="type==3">
+            and e.B0100 = #{dwbm}
+        </if>
+        group by substr(a.E0174,0,1) order by substr(a.E0174,0,1)
+        ) b
+        inner join (SELECT DISTINCT QZDMLB, QZDM, QZDMMS
+        FROM CDC_ZDDY
+        WHERE QZDMLB = 'TS'
+        AND QZDM NOT LIKE 'F%') c
+        on b.ZGXLBM=c.QZDM
+        where b.ZGXLBM is not null
+    </select>
+
+    <select id="queryP7" parameterType="String" resultMap="resultMap">
+        select case
+        when swbm = '1' then
+        '5年以下'
+        when swbm = '2' then
+        '5-15年'
+        when swbm = '3' then
+        '15年以上'
+        end name,
+        value,
+        '1' sfye,
+        swbm
+        from (select case
+        when months_between(sysdate, A0137) / 12 &lt; 5 then
+        '1'
+        when months_between(sysdate, A0137) / 12 between 5 and 15 then
+        '2'
+        when months_between(sysdate, A0137) / 12 > 15 then
+        '3'
+        end swbm,
+        count(*) value
+        from sdqz_a001 a
+        inner JOIN (SELECT DISTINCT QZDMLB, QZDM, QZDMMS
+        FROM CDC_ZDDY
+        WHERE QZDMLB = 'AACA'
+        AND QZDM NOT LIKE 'F%') DQ
+        ON DQ.QZDM = A.A01BA
+        inner join (SELECT *
+        FROM (select A0100,
+        E0901,
+        E0904,
+        A0907,
+        A0937,
+        A0909,
+        ROW_NUMBER() OVER(PARTITION BY A0100 ORDER BY(CASE
+        WHEN A0937 = '2' THEN
+        'Z'
+        WHEN A0937 = '1' THEN
+        'Y'
+        WHEN A0937 = '9' THEN
+        'X'
+        else
+        'W'
+        END) DESC, A0913 DESC NULLS LAST, ID ASC NULLS LAST) ORDER_NUMBER
+        FROM SDQZ_A009) T
+        WHERE ORDER_NUMBER = 1) d
+        on a.a0100 = d.a0100
+        left join sdqz_b001 e
+        on e.b0100 = d.E0904
+        where a.TypeID = 'A001'
+        and A0137 is not null
+        and a.E0131 like '%检察官%'
+        and DQ.QZDM = '01'
+        <if test="type==2">
+            and e.pptr = #{dwbm}
+        </if>
+        <if test="type==3">
+            and e.B0100 = #{dwbm}
+        </if>
+        group by case
+        when months_between(sysdate, A0137) / 12 &lt; 5 then
+        '1'
+        when months_between(sysdate, A0137) / 12 between 5 and 15 then
+        '2'
+        when months_between(sysdate, A0137) / 12 > 15 then
+        '3'
+        end)
+    </select>
+
+    <select id="queryP8" parameterType="String" resultMap="resultMap">
+        select jcbm,c.QZDMMS name,value from
+        (
+        select b.AA1A6 jcbm, count(*) value
+        from sdqz_a001 a
+        inner join sdqz_A0A1 b
+        on a.a0100 = b.a0100 and to_char(b.AA111,'yyyy')=to_char(sysdate,'yyyy')
+        inner join (SELECT *
+        FROM (select A0100,
+        E0901,
+        E0904,
+        A0907,
+        A0937,
+        A0909,
+        ROW_NUMBER() OVER(PARTITION BY A0100 ORDER BY(CASE
+        WHEN A0937 = '2' THEN
+        'Z'
+        WHEN A0937 = '1' THEN
+        'Y'
+        WHEN A0937 = '9' THEN
+        'X'
+        else
+        'W'
+        END) DESC, A0913 DESC NULLS LAST, ID ASC NULLS LAST) ORDER_NUMBER
+        FROM SDQZ_A009) T
+        WHERE ORDER_NUMBER = 1) d
+        on a.a0100 = d.a0100
+        inner JOIN SDQZ_B001 e
+        ON d.E0904 = e.B0100
+        where b.AA1A6 is not null
+        <if test="type==2">
+        and e.pptr = #{dwbm}
+        </if>
+        <if test="type==3">
+        and e.B0100 = #{dwbm}
+        </if>
+        group by b.AA1A6
+        )f
+        inner join (SELECT DISTINCT QZDMLB, QZDM, QZDMMS
+        FROM CDC_ZDDY
+        WHERE QZDMLB = 'AABF'
+        AND QZDM NOT LIKE 'F%') c
+        on f.jcbm = c.QZDM
+    </select>
+
+    <select id="queryP9" resultMap="resultMap">
+     select '00103702T' dwbm,tb.b0105 name,tr.bmbm,tr.value from
+    (select re.bmbm,sum(cou) value from(
+     select d.B0100 bmbm, count(*) cou
+     from sdqz_a001 a
+     INNER JOIN (SELECT *
+                   FROM (select A0100,
+                                E0901,
+                                E0904,
+                                A0907,
+                                A0937,
+                                A0909,
+                                ROW_NUMBER() OVER(PARTITION BY A0100 ORDER BY(CASE
+                                  WHEN A0937 = '2' THEN
+                                   'Z'
+                                  WHEN A0937 = '1' THEN
+                                   'Y'
+                                  WHEN A0937 = '9' THEN
+                                   'X'
+                                  else
+                                   'W'
+                                END) DESC, A0913 DESC NULLS LAST, ID ASC NULLS LAST) ORDER_NUMBER
+                           FROM SDQZ_A009) T
+                  WHERE ORDER_NUMBER = 1) B
+        ON A.A0100 = B.A0100
+      inner JOIN SDQZ_B001 C
+        ON B.E0904 = C.B0100
+     INNER JOIN SDQZ_B001 D
+        ON B.E0901 = D.B0100
+     inner join sdqz_A0A1 e
+        on a.a0100 = e.a0100
+     where c.b0100 = '00103702T'
+       and d.B0101 is null
+       and to_char(e.AA111, 'yyyy') = to_char(sysdate, 'yyyy')
+       and d.pptr = '00103702T'
+     group by d.B0100
+    union all
+     select d.pptr bmbm, count(*) value
+              from sdqz_a001 a
+         INNER JOIN (SELECT *
+                      FROM (select A0100,
+                                   E0901,
+                                   E0904,
+                                   A0907,
+                                   A0937,
+                                   A0909,
+                                   ROW_NUMBER() OVER(PARTITION BY A0100 ORDER BY(CASE
+                                     WHEN A0937 = '2' THEN
+                                      'Z'
+                                     WHEN A0937 = '1' THEN
+                                      'Y'
+                                     WHEN A0937 = '9' THEN
+                                      'X'
+                                     else
+                                      'W'
+                                   END) DESC, A0913 DESC NULLS LAST, ID ASC NULLS LAST) ORDER_NUMBER
+                              FROM SDQZ_A009) T
+                     WHERE ORDER_NUMBER = 1) B
+            ON A.A0100 = B.A0100
+          inner JOIN SDQZ_B001 C
+            ON B.E0904 = C.B0100
+         INNER JOIN SDQZ_B001 D
+            ON B.E0901 = D.B0100
+         inner join sdqz_A0A1 e
+            on a.a0100 = e.a0100
+         where c.b0100 = '00103702T'
+           and d.B0101 is null
+           and to_char(e.AA111, 'yyyy') = to_char(sysdate, 'yyyy')
+           and d.pptr != '00103702T'
+         group by d.pptr
+         ) re
+        group by re.bmbm
+        )tr inner join SDQZ_B001 tb
+         on tr.bmbm=tb.b0100
+    </select>
+
+    <select id="queryP10" parameterType="String" resultMap="resultMap">
+        <if test="type==1">
+            select '01' zzmmbm,dwbm,decode(h.B01B2,null,h.B0105,h.B01B2) name,value from
+            (
+            select substr(c.B0100,0,9) dwbm,count(*) value
+            from sdqz_a001 a
+            inner JOIN (SELECT DISTINCT QZDMLB, QZDM, QZDMMS
+            FROM CDC_ZDDY
+            WHERE QZDMLB = 'AACA'
+            AND QZDM NOT LIKE 'F%') DQ
+            ON DQ.QZDM = A.A01BA
+            INNER JOIN (SELECT *
+            FROM (select A0100,
+            E0901,
+            E0904,
+            A0907,
+            A0937,
+            A0909,
+            ROW_NUMBER() OVER(PARTITION BY A0100 ORDER BY(CASE
+            WHEN A0937 = '2' THEN
+            'Z'
+            WHEN A0937 = '1' THEN
+            'Y'
+            WHEN A0937 = '9' THEN
+            'X'
+            else
+            'W'
+            END) DESC, A0913 DESC NULLS LAST, ID ASC NULLS LAST) ORDER_NUMBER
+            FROM SDQZ_A009) T
+            WHERE ORDER_NUMBER = 1) B
+            ON A.A0100 = B.A0100
+            inner JOIN SDQZ_B001 C
+            ON B.E0904 = C.B0100
+            where a.TypeID = 'A001'
+            and a.E0127='01' and C.B0105 is not null
+            group by substr(c.B0100,0,9)
+            ) f
+            inner join SDQZ_B001 h
+            on f.dwbm=h.b0100
+            order by dwbm
+        </if>
+        <if test="type==2||type==3">
+            select '01' zzmmbm,dwbm,decode(h.B01B2,null,h.B0105,h.B01B2) name,value from
+            (
+            select c.b0100 dwbm, count(*) value
+            from sdqz_a001 a
+            inner JOIN (SELECT DISTINCT QZDMLB, QZDM, QZDMMS
+            FROM CDC_ZDDY
+            WHERE QZDMLB = 'AACA'
+            AND QZDM NOT LIKE 'F%') DQ
+            ON DQ.QZDM = A.A01BA
+            INNER JOIN (SELECT *
+            FROM (select A0100,
+            E0901,
+            E0904,
+            A0907,
+            A0937,
+            A0909,
+            ROW_NUMBER() OVER(PARTITION BY A0100 ORDER BY(CASE
+            WHEN A0937 = '2' THEN
+            'Z'
+            WHEN A0937 = '1' THEN
+            'Y'
+            WHEN A0937 = '9' THEN
+            'X'
+            else
+            'W'
+            END) DESC, A0913 DESC NULLS LAST, ID ASC NULLS LAST) ORDER_NUMBER
+            FROM SDQZ_A009) T
+            WHERE ORDER_NUMBER = 1) B
+            ON A.A0100 = B.A0100
+            inner JOIN SDQZ_B001 C
+            ON B.E0904 = C.B0100
+            where a.TypeID = 'A001'
+            and a.E0127='01' and C.B0105 is not null
+            <if test="type==2">
+                and c.pptr=#{dwbm}
+            </if>
+            <if test="type==3">
+                and c.b0100=#{dwbm}
+            </if>
+            group by c.b0100
+            ) f
+            inner join SDQZ_B001 h
+            on f.dwbm=h.b0100
+            order by dwbm
+        </if>
+    </select>
+
+    <select id="queryP11" resultMap="resultMap" parameterType="String">
+        select
+        '01' zzmmbm,
+        case
+        when name='30岁以下' then
+        '1'
+        when name='31-40岁'  then
+        '2'
+        when name='41-50岁'  then
+        '3'
+        when name='51岁以上'  then
+        '4'
+        end nlbm,
+        tb.* from (
+        select case
+        when E0141 &lt;= 30 then
+        '30岁以下'
+        when E0141 between 31 and 40 then
+        '31-40岁'
+        when E0141 between 41 and 50 then
+        '41-50岁'
+        when E0141 > 50 then
+        '51岁以上'
+        end name,
+        count(*) value
+        from sdqz_a001 a
+        INNER JOIN (SELECT *
+        FROM (select A0100,
+        E0901,
+        E0904,
+        A0907,
+        A0937,
+        A0909,
+        ROW_NUMBER() OVER(PARTITION BY A0100 ORDER BY(CASE
+        WHEN A0937 = '2' THEN
+        'Z'
+        WHEN A0937 = '1' THEN
+        'Y'
+        WHEN A0937 = '9' THEN
+        'X'
+        else
+        'W'
+        END) DESC, A0913 DESC NULLS LAST, ID ASC NULLS LAST) ORDER_NUMBER
+        FROM SDQZ_A009) T
+        WHERE ORDER_NUMBER = 1) B
+        ON A.A0100 = B.A0100
+        left JOIN SDQZ_B001 C
+        ON B.E0904 = C.B0100
+        where a.TypeID = 'A001'
+        and a.E0127 = '01'
+        <if test="type==2">
+            and c.pptr=#{dwbm}
+        </if>
+        <if test="type==3">
+            and c.b0100=#{dwbm}
+        </if>
+        group by case
+        when E0141 &lt;= 30 then
+        '30岁以下'
+        when E0141 between 31 and 40 then
+        '31-40岁'
+        when E0141 between 41 and 50 then
+        '41-50岁'
+        when E0141 > 50 then
+        '51岁以上'
+        end
+        ) tb
+    </select>
+
+    <select id="queryP12" resultMap="resultMap" parameterType="String">
+        select '01' zzmmbm,c.QZDMMS name ,tb.* from
+        (select
+        subStr(b.xl, 0, 1) zgxlbm,
+        count(*) value
+        from (select case
+        when a.E0174 = '11' then
+        '0'
+        else
+        a.E0174
+        end xl,
+        a.E0127
+        from sdqz_a001 a
+        INNER JOIN (SELECT *
+        FROM (select A0100,
+        E0901,
+        E0904,
+        A0907,
+        A0937,
+        A0909,
+        ROW_NUMBER() OVER(PARTITION BY A0100 ORDER BY(CASE
+        WHEN A0937 = '2' THEN
+        'Z'
+        WHEN A0937 = '1' THEN
+        'Y'
+        WHEN A0937 = '9' THEN
+        'X'
+        else
+        'W'
+        END) DESC, A0913 DESC NULLS LAST, ID ASC NULLS LAST) ORDER_NUMBER
+        FROM SDQZ_A009) T
+        WHERE ORDER_NUMBER = 1) d
+        ON A.A0100 = d.A0100 and a.TypeID = 'A001'
+        left JOIN SDQZ_B001 C
+        ON d.E0904 = C.B0100
+        <if test="type==2">
+            and c.pptr=#{dwbm}
+        </if>
+        <if test="type==3">
+            and c.b0100=#{dwbm}
+        </if>
+        ) b
+        where b.E0127 = '01'
+        and b.xl is not null
+        group by
+        subStr(b.xl, 0, 1)
+        ) tb
+        inner join (SELECT DISTINCT QZDMLB, QZDM, QZDMMS
+        FROM CDC_ZDDY
+        WHERE QZDMLB = 'TS'
+        AND QZDM NOT LIKE 'F%') c
+        on tb.zgxlbm= c.qzdm
+    </select>
+
+    <select id="queryP13" parameterType="String" resultMap="resultMap">
+        select '01' zzmmbm,
+        case when
+        name='5年以下' then
+        '1'
+        when
+        name='5-15年' then
+        '2'
+        when
+        name='15年以上' then
+        '3'
+        end swbm,tb.*
+        from(
+        select case
+        when months_between(sysdate, A0137) / 12 &lt;= 5 then
+        '5年以下'
+        when months_between(sysdate, A0137) / 12 between 5 and 15 then
+        '5-15年'
+        when months_between(sysdate, A0137) / 12 > 15 then
+        '15年以上'
+        end name,
+        count(*) value
+        from sdqz_a001 a
+        INNER JOIN (SELECT *
+        FROM (select A0100,
+        E0901,
+        E0904,
+        A0907,
+        A0937,
+        A0909,
+        ROW_NUMBER() OVER(PARTITION BY A0100 ORDER BY(CASE
+        WHEN A0937 = '2' THEN
+        'Z'
+        WHEN A0937 = '1' THEN
+        'Y'
+        WHEN A0937 = '9' THEN
+        'X'
+        else
+        'W'
+        END) DESC, A0913 DESC NULLS LAST, ID ASC NULLS LAST) ORDER_NUMBER
+        FROM SDQZ_A009) T
+        WHERE ORDER_NUMBER = 1) B
+        ON A.A0100 = B.A0100
+        left JOIN SDQZ_B001 C
+        ON B.E0904 = C.B0100
+        where a.TypeID = 'A001' and a.E0127 = '01' and a.A0137 is not null
+        <if test="type==2">
+            and c.pptr=#{dwbm}
+        </if>
+        <if test="type==3">
+            and c.b0100=#{dwbm}
+        </if>
+        group by case
+        when months_between(sysdate, A0137) / 12 &lt;= 5 then
+        '5年以下'
+        when months_between(sysdate, A0137) / 12 between 5 and 15 then
+        '5-15年'
+        when months_between(sysdate, A0137) / 12 > 15 then
+        '15年以上'
+        end
+        )tb order by swbm
+    </select>
+    <select id="getZjjgTree" resultType="map" parameterType="String">
+        select B0100 dwbm, pptr fdwbm, decode(B01B2, null, B0105, B01B2) dwmc,typeid
+        from sdqz_B001
+        where (typeid = 'C001' or typeid = 'C008')
+        and (pptr!='001037035' or substr(B0100,0,12)!='001037035')
+        and length(B0100) &lt;= 12
+        <if test='type.equals("2")'>
+            and (B0100=#{dwbm} or pptr=#{dwbm})
+        </if>
+        order by B0100, decode(oldkey, null, 370112, oldkey)
+    </select>
+    <select id="getGrXx" resultType="map" parameterType="String">
+            select A.A0101 xm,--姓名
+            F.QZDMMS AS xb, --性别
+            G.QZDMMS AS mz, --民族
+            case when A.E0141&lt;=30 then '1'
+            when  A.E0141&lt;=40 and A.E0141>30 then '2'
+            when  A.E0141&lt;=50 and A.E0141>40 then '3'
+            when   A.E0141>=50 then '4'
+            end agebm,--年龄分类
+            case when A.E0141&lt;=30 then '30岁以下'
+            when  A.E0141&lt;=40 and A.E0141>30 then '31-40岁'
+            when  A.E0141&lt;=50 and A.E0141>40 then '41-50岁'
+            when   A.E0141>=50 then '50岁以上'
+            end age,--年龄分类
+            A.E0141 nl, --年龄
+            B.A0907 js,--角色
+            a.E0127 zzmmbm,
+            H.QZDMMS AS zzmm,--政治面貌
+            A.A0173 sfzh,--身份证号
+            a.E0174 ZGXLBM,--最高学历编码
+            case when x.qzdmms is null then '其它'
+            else x.qzdmms end zhxl, --最高学历
+            A.E0132 zw,--职务
+            A.A01BA flbm,--检察官分类编码
+            Z.QZDMMS fl,-- 检察官分类
+            a.A01AO zbqkbm,--占编情况
+            y.QZDMMS zbqk, --检察官占编情况
+            c.b0100 dwbm,--单位编码
+            c.B0105 dwmc,--单位
+            d.B0105 bm,--部门
+            a.A0137 swsj,
+            case when months_between(sysdate, A0137) / 12 &lt;= 5 then
+            '1'
+            when months_between(sysdate, A0137) / 12 between 5 and 15 then
+            '2'
+            when months_between(sysdate, A0137) / 12 > 15 then
+            '3'
+            else
+            '4'
+            end swsjbm,--参加工作时间 检察官实务时间,
+            case when months_between(sysdate, A0137) / 12 &lt;= 5 then
+            '5年以下'
+            when months_between(sysdate, A0137) / 12 between 5 and 15 then
+            '5-15年'
+            when months_between(sysdate, A0137) / 12 > 15 then
+            '15年以上'
+            else
+            '其他'
+            end swsj,--参加工作时间 检察官实务时间,
+            a.E0121 tlsj,--党龄时间类型
+            case  when months_between(sysdate, E0121) / 12 &lt;= 5 then
+            '5年以下'
+            when months_between(sysdate, E0121) / 12 between 5 and 15 then
+            '5-15年'
+            when months_between(sysdate, E0121) / 12 > 15 then
+            '15年以上'
+            else
+            '其他'
+            end tlsjtype, --党龄 时间,
+            case when A.A01BA='01' and a.E0131 like '%检察官%' then '1'
+            else '2' end  sfye--  是否员额检察官
+            FROM SDQZ_A001 A
+            INNER JOIN (SELECT *
+            FROM (select A0100,
+            E0901,
+            E0904,
+            A0907,
+            A0937,
+            A0909,
+            ROW_NUMBER() OVER(PARTITION BY A0100 ORDER BY(CASE
+            WHEN A0937 = '2' THEN
+            'Z'
+            WHEN A0937 = '1' THEN
+            'Y'
+            WHEN A0937 = '9' THEN
+            'X'
+            else
+            'W'
+            END) DESC, A0913 DESC NULLS LAST, ID ASC NULLS LAST) ORDER_NUMBER
+            FROM SDQZ_A009) T
+            WHERE ORDER_NUMBER = 1) B
+            ON A.A0100 = B.A0100
+            INNER JOIN SDQZ_B001 C ON B.E0904 = C.B0100
+            INNER JOIN SDQZ_B001 D ON B.E0901 = D.B0100
+            LEFT JOIN (SELECT DISTINCT QZDMLB,QZDM,QZDMMS FROM CDC_ZDDY WHERE QZDMLB = 'AX') F ON F.QZDM = A.A0107
+            LEFT JOIN (SELECT DISTINCT QZDMLB,QZDM,QZDMMS FROM CDC_ZDDY WHERE QZDMLB = 'AE') G ON G.QZDM = A.A0123
+            LEFT JOIN (SELECT DISTINCT QZDMLB,QZDM,QZDMMS FROM CDC_ZDDY WHERE QZDMLB = 'AT') H ON H.QZDM = A.E0127
+            LEFT JOIN (SELECT DISTINCT QZDMLB,QZDM,QZDMMS FROM CDC_ZDDY WHERE QZDMLB = 'GI' AND QZDM LIKE 'F%') I ON
+            I.QZDM = A.E0114
+            LEFT JOIN (SELECT DISTINCT QZDMLB,QZDM,QZDMMS FROM CDC_ZDDY WHERE QZDMLB = 'OA') J ON J.QZDM = A.A01AV
+            LEFT JOIN (SELECT * FROM (SELECT A0100,AAB01,ROW_NUMBER() OVER(PARTITION BY A0100 ORDER BY ZHGXBZ DESC)
+            ORDER_NUMBER FROM SDQZ_A0AB WHERE AAB03 IS NULL AND AAB01 IS NOT NULL) WHERE ORDER_NUMBER = 1) K ON A.A0100
+            = K.A0100
+            LEFT JOIN (SELECT DISTINCT QZDMLB,QZDM,QZDMMS FROM CDC_ZDDY WHERE QZDMLB = 'GI' AND QZDM NOT LIKE 'F%') L ON
+            L.QZDM = K.AAB01
+            LEFT JOIN (SELECT DISTINCT QZDMLB,QZDM,QZDMMS FROM CDC_ZDDY WHERE QZDMLB = 'GI' AND QZDM NOT LIKE 'F%') M ON
+            M.QZDM = A.E0114
+            inner join (SELECT DISTINCT QZDMLB,QZDM,QZDMMS FROM CDC_ZDDY WHERE QZDMLB = 'AACA' AND QZDM NOT LIKE 'F%') Z ON
+            Z.QZDM=A.A01BA
+            inner join (SELECT DISTINCT QZDMLB,QZDM,QZDMMS FROM CDC_ZDDY WHERE QZDMLB = 'AABM' AND QZDM NOT LIKE 'F%') Y on
+            y.qzdm=a.A01ao
+            left join (SELECT DISTINCT QZDMLB,QZDM,QZDMMS FROM CDC_ZDDY WHERE QZDMLB = 'TS' AND QZDM NOT LIKE 'F%') X on
+            x.qzdm=substr(a.E0174,0,1)
+            WHERE A.TypeID = 'A001' and c.b0100 like '%${dwbm}%'
+    </select>
+
+    <select id="flbmList" resultType="map">
+        SELECT DISTINCT QZDMLB,QZDM,QZDMMS FROM CDC_ZDDY WHERE QZDMLB = 'AACA' AND QZDM NOT LIKE 'F%'
+    </select>
+
+    <select id="zbqkList" resultType="map">
+       SELECT DISTINCT QZDMLB,QZDM,QZDMMS FROM CDC_ZDDY WHERE QZDMLB = 'AABM' AND QZDM NOT LIKE 'F%'
+    </select>
+
+    <select id="queryZzmm" resultType="map">
+        SELECT DISTINCT QZDMLB,QZDM,QZDMMS FROM CDC_ZDDY WHERE QZDMLB = 'AT' order by qzdm
+    </select>
+
+    <select id="querySzbz" resultType="map">
+        SELECT DISTINCT QZDMLB,
+                   substr(QZDM, 0, 2) qzdm,
+                   case
+                     when substr(qzdm, 0, 2) = '02' then
+                      '事业单位编制'
+                     else
+                      QZDMMS
+                   end QZDMMS
+     FROM CDC_ZDDY
+    WHERE QZDMLB = 'AABM'
+      AND QZDM NOT LIKE 'F%'
+    order by qzdm
+    </select>
+
+    <select id="queryFl" resultType="map">
+     SELECT DISTINCT QZDMLB,QZDM,QZDMMS FROM CDC_ZDDY WHERE QZDMLB = 'AACA' AND QZDM NOT LIKE 'F%' and ((length(qzdm)=2)or qzdm like '02%')  order by qzdm
+    </select>
+
+    <select id="queryZgxl" resultType="map">
+        SELECT DISTINCT QZDMLB,QZDM,QZDMMS FROM CDC_ZDDY WHERE QZDMLB = 'TS' AND QZDM NOT LIKE 'F%' and length(qzdm)=1 order by qzdm
+    </select>
+
+    <select id="QueryJcg" parameterType="String" resultType="map">
+        select
+        rr.TypeID,rr.sfzh,rr.xm, rr.xbbm,  rr.xb, rr.mzbm, rr.mz, rr.zzmmbm, rr.zzmm, rr.sfdy, rr.sfye, rr.bmmc, rr.js, rr.dwbm, rr.dwmc, rr.zbqkbm, rr.zbqk, rr.nlbm,rr.nl,
+        rr.zgxlbm,rr.zgxl,rr.flbm,rr.fl,rr.swbm,rr.swmc
+        FROM
+        (select
+        a.TypeID,
+        a.A0173 sfzh,
+        A.A0101 xm,
+        F.qzdm xbbm,
+        F.QZDMMS xb,
+        G.qzdm mzbm,
+        G.QZDMMS mz,
+        H.QZDM zzmmbm,
+        H.QZDMMS zzmm,
+        case when H.QZDM='01'
+        then '1'
+        else '2' end sfdy,
+        case when A.A01BA='01' and a.E0131 like '%检察官%' then '1'
+        else '2' end sfye,
+        d.B0105 bmmc,
+        B.A0907 js,
+        c.b0100 dwbm,
+        c.B0105 dwmc,
+        a.A01AO zbqkbm,
+        y.QZDMMS zbqk,
+        case
+        when E0141 &lt;= 30 then
+        '1'
+        when E0141 between 31 and 40 then
+        '2'
+        when E0141 between 41 and 50 then
+        '3'
+        when E0141 > 50 then
+        '4'
+        end nlbm,
+        case
+        when E0141 &lt;= 30 then
+        '30岁以下'
+        when E0141 between 31 and 40 then
+        '31-40岁'
+        when E0141 between 41 and 50 then
+        '41-50岁'
+        when E0141 > 50 then
+        '51岁以上'
+        end nl,
+        substr(a.E0174,0,1) zgxlbm,
+        x.qzdmms zgxl,
+        A.A01BA flbm,
+        Z.QZDMMS fl,
+        case
+        when months_between(sysdate, a.A0137) / 12 &lt; 5 then
+        '1'
+        when months_between(sysdate, a.A0137) / 12 between 5 and 15 then
+        '2'
+        when months_between(sysdate, a.A0137) / 12 > 15 then
+        '3'
+        end swbm,
+        case
+        when months_between(sysdate, a.A0137) / 12 &lt; 5 then
+        '5年以下'
+        when months_between(sysdate, a.A0137) / 12 between 5 and 15 then
+        '5-15年'
+        when months_between(sysdate, a.A0137) / 12 > 15 then
+        '15年以上'
+        end
+        swmc
+        FROM SDQZ_A001 A
+        INNER JOIN (SELECT *
+        FROM (select A0100,
+        E0901,
+        E0904,
+        A0907,
+        A0937,
+        A0909,
+        ROW_NUMBER() OVER(PARTITION BY A0100 ORDER BY(CASE
+        WHEN A0937 = '2' THEN
+        'Z'
+        WHEN A0937 = '1' THEN
+        'Y'
+        WHEN A0937 = '9' THEN
+        'X'
+        else
+        'W'
+        END) DESC, A0913 DESC NULLS LAST, ID ASC NULLS LAST) ORDER_NUMBER
+        FROM SDQZ_A009) T
+        WHERE ORDER_NUMBER = 1) B
+        ON A.A0100 = B.A0100
+        left JOIN SDQZ_B001 C ON B.E0904 = C.B0100
+        left JOIN SDQZ_B001 D ON B.E0901 = D.B0100
+        LEFT JOIN (SELECT DISTINCT QZDMLB,QZDM,QZDMMS FROM CDC_ZDDY WHERE QZDMLB = 'AX') F ON F.QZDM = A.A0107
+        LEFT JOIN (SELECT DISTINCT QZDMLB,QZDM,QZDMMS FROM CDC_ZDDY WHERE QZDMLB = 'AE') G ON G.QZDM = A.A0123
+        LEFT JOIN (SELECT DISTINCT QZDMLB,QZDM,QZDMMS FROM CDC_ZDDY WHERE QZDMLB = 'AT') H ON H.QZDM = A.E0127
+        LEFT JOIN (SELECT DISTINCT QZDMLB,QZDM,QZDMMS FROM CDC_ZDDY WHERE QZDMLB = 'GI' AND QZDM LIKE 'F%') I ON
+        I.QZDM = A.E0114
+        LEFT JOIN (SELECT DISTINCT QZDMLB,QZDM,QZDMMS FROM CDC_ZDDY WHERE QZDMLB = 'OA') J ON J.QZDM = A.A01AV
+        LEFT JOIN (SELECT * FROM (SELECT A0100,AAB01,ROW_NUMBER() OVER(PARTITION BY A0100 ORDER BY ZHGXBZ DESC)
+        ORDER_NUMBER FROM SDQZ_A0AB WHERE AAB03 IS NULL AND AAB01 IS NOT NULL) WHERE ORDER_NUMBER = 1) K ON A.A0100
+        = K.A0100
+        LEFT JOIN (SELECT DISTINCT QZDMLB,QZDM,QZDMMS FROM CDC_ZDDY WHERE QZDMLB = 'GI' AND QZDM NOT LIKE 'F%') L ON
+        L.QZDM = K.AAB01
+        LEFT JOIN (SELECT DISTINCT QZDMLB,QZDM,QZDMMS FROM CDC_ZDDY WHERE QZDMLB = 'GI' AND QZDM NOT LIKE 'F%') M ON
+        M.QZDM = A.E0114
+        left join (SELECT DISTINCT QZDMLB,QZDM,QZDMMS FROM CDC_ZDDY WHERE QZDMLB = 'AACA' AND QZDM NOT LIKE 'F%') Z ON
+        Z.QZDM=A.A01BA
+        left join (SELECT DISTINCT QZDMLB,QZDM,QZDMMS FROM CDC_ZDDY WHERE QZDMLB = 'AABM' AND QZDM NOT LIKE 'F%') Y on
+        y.qzdm=a.A01ao
+        left join (SELECT DISTINCT QZDMLB,QZDM,QZDMMS FROM CDC_ZDDY WHERE QZDMLB = 'TS' AND QZDM NOT LIKE 'F%') X on
+        x.qzdm=substr(a.E0174,0,1)
+        ) rr
+        WHERE rr.TypeID = 'A001'
+        <if test='xm!=null and !xm.equals("")'>
+            and rr.xm like '%${xm}%'
+        </if>
+        <if test='dwbm!=null and !dwbm.equals("")'>
+            and rr.dwbm like '%${dwbm}%'
+        </if>
+        <if test='zzmmbm!=null and !zzmmbm.equals("")'>
+            and rr.zzmmbm=#{zzmmbm}
+        </if>
+        <if test='sfye!=null and !sfye.equals("")'>
+            and rr.sfye=#{sfye}
+        </if>
+        <if test='nlbm!=null and !nlbm.equals("")'>
+           and rr.nlbm=#{nlbm}
+        </if>
+        <if test='zgxlbm!=null and !zgxlbm.equals("")'>
+            and rr.zgxlbm=#{zgxlbm}
+        </if>
+        <if test='flbm!=null and !flbm.equals("")'>
+            and rr.flbm like '${flbm}%'
+        </if>
+        <if test='swbm!=null and !swbm.equals("")'>
+            and rr.swbm=#{swbm}
+        </if>
+        <if test='zbqkbm!=null and !zbqkbm.equals("")'>
+            and rr.zbqkbm like '${zbqkbm}%'
+        </if>
+    </select>
+    <select id="queryJc" parameterType="String" resultMap="jcMap">
+        select
+        b.AA1A6 jcbm,
+        g.qzdmms jcmc,
+        a.A0101 xm,
+        d.E0901 bmbm,
+        e.b0105 bmmc,
+        d.E0904 dwbm,
+        f.b0105 dwmc,
+        b.AA105 jc,--  奖惩名称
+        to_char(b.AA111,'yyyy-MM-dd') jcpzsj,--  奖惩批准时间
+        b.AA113 jcpzjg,--  奖惩批准机关
+        b.AA1A2 jcpzfw--  批准机关发文号
+        from sdqz_a001 a
+        inner join sdqz_A0A1 b
+        on a.a0100 = b.a0100 and to_char(b.AA111,'yyyy')=to_char(sysdate,'yyyy')
+        inner join (SELECT *
+        FROM (select A0100,
+        E0901,
+        E0904,
+        A0907,
+        A0937,
+        A0909,
+        ROW_NUMBER() OVER(PARTITION BY A0100 ORDER BY(CASE
+        WHEN A0937 = '2' THEN
+        'Z'
+        WHEN A0937 = '1' THEN
+        'Y'
+        WHEN A0937 = '9' THEN
+        'X'
+        else
+        'W'
+        END) DESC, A0913 DESC NULLS LAST, ID ASC NULLS LAST) ORDER_NUMBER
+        FROM SDQZ_A009) T
+        WHERE ORDER_NUMBER = 1) d
+        on a.a0100 = d.a0100
+        inner join SDQZ_B001 e
+        on d.E0901=e.b0100
+        inner join SDQZ_B001 f
+        on d.E0904=f.b0100
+        left  join (
+        SELECT DISTINCT QZDMLB, QZDM, QZDMMS
+        FROM CDC_ZDDY
+        WHERE QZDMLB = 'AABF'
+        AND QZDM NOT LIKE 'F%')
+        g on b.AA1A6=g.qzdm
+        where b.AA1A6 is not null  and b.AA111 between to_date(#{start},'yyyy-MM-dd') and to_date(#{end},'yyyy-MM-dd')
+        <if test='bmbm!=null and !bmbm.equals("")'>
+            and d.E0901=#{bmbm}
+        </if>
+        <if test='dwbm!=null and !dwbm.equals("")'>
+            and d.E0904 like '${dwbm}%'
+        </if>
+        <if test='jcbm!=null and !jcbm.equals("")'>
+            and b.AA1A6=#{jcbm}
+        </if>
+        <if test='xm!=null and !xm.equals("")'>
+            and a.A0101 like '%${xm}%'
+        </if>
+    </select>
+    <select id="queryJclb" resultType="map">
+        SELECT DISTINCT QZDMLB, QZDM, QZDMMS
+        FROM CDC_ZDDY
+        WHERE QZDMLB = 'AABF'
+        AND QZDM NOT LIKE 'F%'
+    </select>
+</mapper>

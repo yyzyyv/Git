@@ -1,0 +1,10 @@
+server:
+  port: 12306
+  servlet:
+    context-path: /autoPatrol
+#日志输出级别定义
+logging:
+  level:
+    com.study.crud: debug
+    # com.cscn.auto.patrol.dao.kingbase: debug
+#    com.cscn.auto.patrol.dao.mysql: debug

@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<project
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd"
+	xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+	<modelVersion>4.0.0</modelVersion>
+	<parent>
+		<groupId>pom</groupId>
+		<artifactId>api_1_pom</artifactId>
+		<version>1</version>
+	</parent>
+	<artifactId>api_3_es5_6</artifactId>
+	<name>api-3-es5_6</name>
+	<dependencies>
+		<dependency>
+			<groupId>org.elasticsearch</groupId>
+			<artifactId>ELASTICSEARCH</artifactId>
+			<version>5.6.8</version>
+		</dependency>
+		<dependency>
+			<groupId>org.elasticsearch.client</groupId>
+			<artifactId>TRANSPORT</artifactId>
+			<version>5.6.8</version>
+		</dependency>
+	</dependencies>
+</project>

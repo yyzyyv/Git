@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bmsoft.analysis.jrfzzt.mapper.JrfzSuspectAnalysisMapper">
+
+
+  <!--逮捕人数-->
+  <select id="countDBRSByAreaAndDateInterval" resultType="java.lang.Long">
+    select COUNT(1)
+    from TYYW_GG_AJJBXX A
+    inner join TYYW_GG_XYRJBXX B on A.bmsah = B.bmsah
+    inner join TYYW_ZJ_SCDB C on A.bmsah = C.bmsah
+    inner join TYYW_ZJ_FZXYR D on D.bmsah = B.bmsah AND B.XYRBH = D.XYRBH
+    INNER JOIN DIM_ORGNAZITION_QG E ON A.CBDW_BM = E.ORG_LEV4_CODE
+    INNER JOIN DIM_AY F ON A.YSAY_AYDM = F.DM3
+    -- INNER JOIN DIM_AJLB G ON A.AJLB_BM=G.AJLBBM
+    WHERE (C.SJCLJG_MC = '批准逮捕' OR C.SJCLJG_MC = '决定逮捕')
+    AND (F.DM2 = '9903103050000' or F.DM2 = '9903103040000')
+    <if test="dateInterval != null">
+      <!--<if test="dateInterval.queryName ==  '2'.toString()">-->
+      and C.SJRQ &gt;= #{dateInterval.from} AND C.SJRQ &lt;= #{dateInterval.to}
+      <!--</if>-->
+    </if>
+    <if test="area != null">
+      <if test="area.provinceCode != null and area.provinceCode != ''">
+        and E.ORG_LEV2_CODE = #{area.provinceCode}
+      </if>
+      <if test="area.cityCode != null and area.cityCode != ''">
+        and E.ORG_LEV3_CODE = #{area.cityCode}
+      </if>
+      <if test="area.townCode != null and area.townCode != ''">
+        and E.ORG_LEV4_CODE = #{area.townCode}
+      </if>
+    </if>
+
+  </select>
+
+  <!--纠正漏捕人数-->
+  <select id="countJZLBRSByAreaAndDateInterval" resultType="java.lang.Long">
+    select COUNT(1)
+    from TYYW_GG_AJJBXX A
+    inner join TYYW_GG_XYRJBXX B on A.bmsah = B.bmsah
+    inner join TYYW_ZJ_SCDB C on A.bmsah = C.bmsah
+    inner join TYYW_ZJ_FZXYR D on D.bmsah = B.bmsah AND B.XYRBH = D.XYRBH
+    INNER JOIN DIM_ORGNAZITION_QG E ON A.CBDW_BM = E.ORG_LEV4_CODE
+    INNER JOIN DIM_AY F ON A.YSAY_AYDM = F.DM3
+    -- INNER JOIN DIM_AJLB G ON A.AJLB_BM=G.AJLBBM
+    WHERE A.AJLB_BM IN ('0201','0214')
+    AND (F.DM2 = '9903103050000' or F.DM2 = '9903103040000')
+    AND D.SFWJYTQDBDFZXYR = 'Y'
+    AND (C.SJCLJG_MC = '批准逮捕' OR C.SJCLJG_MC = '决定逮捕')
+    <if test="dateInterval != null">
+      <!--<if test="dateInterval.queryName ==  '2'.toString()">-->
+      and C.SJRQ &gt;= #{dateInterval.from} AND C.SJRQ &lt;= #{dateInterval.to}
+      <!--</if>-->
+    </if>
+    <if test="area != null">
+      <if test="area.provinceCode != null and area.provinceCode != ''">
+        and E.ORG_LEV2_CODE = #{area.provinceCode}
+      </if>
+      <if test="area.cityCode != null and area.cityCode != ''">
+        and E.ORG_LEV3_CODE = #{area.cityCode}
+      </if>
+      <if test="area.townCode != null and area.townCode != ''">
+        and E.ORG_LEV4_CODE = #{area.townCode}
+      </if>
+    </if>
+
+  </select>
+
+  <!--纠正漏诉人数-->
+  <select id="countJZLSRSByAreaAndDateInterval" resultType="java.lang.Long">
+    select COUNT(1)
+    from TYYW_GG_AJJBXX A
+    inner join TYYW_GG_XYRJBXX B on A.bmsah = B.bmsah
+    INNER JOIN DIM_ORGNAZITION_QG E ON A.CBDW_BM = E.ORG_LEV4_CODE
+    INNER JOIN DIM_AY F ON A.YSAY_AYDM = F.DM3
+    -- INNER JOIN DIM_AJLB G ON A.AJLB_BM=G.AJLBBM
+    inner join TYYW_GS_SCQS H on A.bmsah = H.bmsah
+    inner join TYYW_GS_XYRQK I on I.bmsah = B.bmsah AND B.XYRBH = I.XYRBH
+    WHERE (F.DM2 = '9903103050000' or F.DM2 = '9903103040000')
+    AND I.SFJZLBDX = 'Y'
+    AND H.SJQK_MC = '起诉'
+    <if test="dateInterval != null">
+      <!--<if test="dateInterval.queryName ==  '2'.toString()">-->
+      and H.SJRQ &gt;= #{dateInterval.from} AND H.SJRQ &lt;= #{dateInterval.to}
+      <!--</if>-->
+    </if>
+    <if test="area != null">
+      <if test="area.provinceCode != null and area.provinceCode != ''">
+        and E.ORG_LEV2_CODE = #{area.provinceCode}
+      </if>
+      <if test="area.cityCode != null and area.cityCode != ''">
+        and E.ORG_LEV3_CODE = #{area.cityCode}
+      </if>
+      <if test="area.townCode != null and area.townCode != ''">
+        and E.ORG_LEV4_CODE = #{area.townCode}
+      </if>
+    </if>
+
+  </select>
+
+  <!--起诉人数-->
+  <select id="countQSRSByAreaAndDateInterval" resultType="java.lang.Long">
+    select COUNT(1)
+    from TYYW_GG_AJJBXX A
+    inner join TYYW_GG_XYRJBXX B on A.bmsah = B.bmsah
+    INNER JOIN DIM_ORGNAZITION_QG E ON A.CBDW_BM = E.ORG_LEV4_CODE
+    INNER JOIN DIM_AY F ON A.YSAY_AYDM = F.DM3
+    -- INNER JOIN DIM_AJLB G ON A.AJLB_BM=G.AJLBBM
+    inner join TYYW_GS_SCQS H on A.bmsah = H.bmsah
+    inner join TYYW_GS_XYRQK I on B.bmsah = I.bmsah and B.xyrbh = I.xyrbh
+    WHERE A.AJLB_BM = '0301'
+    AND (F.DM2 = '9903103050000' or F.DM2 = '9903103040000')
+    AND H.SJQK_MC = '起诉'
+    <if test="dateInterval != null">
+      <!--<if test="dateInterval.queryName ==  '2'.toString()">-->
+      and I.SJRQ &gt;= #{dateInterval.from} AND I.SJRQ &lt;= #{dateInterval.to}
+      <!--</if>-->
+    </if>
+    <if test="area != null">
+      <if test="area.provinceCode != null and area.provinceCode != ''">
+        and ORG_LEV2_CODE = #{area.provinceCode}
+      </if>
+      <if test="area.cityCode != null and area.cityCode != ''">
+        and ORG_LEV3_CODE = #{area.cityCode}
+      </if>
+      <if test="area.townCode != null and area.townCode != ''">
+        and ORG_LEV4_CODE = #{area.townCode}
+      </if>
+    </if>
+
+  </select>
+
+  <!--不起诉人数-->
+  <select id="countBQSRSByAreaAndDateInterval" resultType="java.lang.Long">
+    select COUNT(1)
+    from TYYW_GG_AJJBXX A
+    INNER JOIN TYYW_GG_XYRJBXX B ON A.BMSAH = B.BMSAH
+    INNER JOIN DIM_ORGNAZITION_QG E ON A.CBDW_BM = E.ORG_LEV4_CODE
+    INNER JOIN DIM_AY F ON A.YSAY_AYDM = F.DM3
+    -- INNER JOIN DIM_AJLB G ON A.AJLB_BM=G.AJLBBM
+    INNER JOIN TYYW_GS_SCQS H ON A.BMSAH = H.BMSAH
+    INNER JOIN TYYW_GS_XYRQK I ON B.BMSAH = I.BMSAH AND B.XYRBH = I.XYRBH
+    WHERE A.AJLB_BM = '0301'
+    AND H.SJQK_MC LIKE '%不起诉%'
+    AND (F.DM2 = '9903103050000' or F.DM2 = '9903103040000')
+    <if test="dateInterval != null">
+      <!--<if test="dateInterval.queryName ==  '2'.toString()">-->
+      and H.SJRQ &gt;= #{dateInterval.from} AND H.SJRQ &lt;= #{dateInterval.to}
+      <!--</if>-->
+    </if>
+    <if test="area != null">
+      <if test="area.provinceCode != null and area.provinceCode != ''">
+        and E.ORG_LEV2_CODE = #{area.provinceCode}
+      </if>
+      <if test="area.cityCode != null and area.cityCode != ''">
+        and E.ORG_LEV3_CODE = #{area.cityCode}
+      </if>
+      <if test="area.townCode != null and area.townCode != ''">
+        and E.ORG_LEV4_CODE = #{area.townCode}
+      </if>
+    </if>
+
+  </select>
+
+
+</mapper>

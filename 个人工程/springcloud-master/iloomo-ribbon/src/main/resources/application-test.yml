@@ -1,0 +1,142 @@
+p=eureka:
+  client:
+    serviceUrl:
+      defaultZone: http://127.0.0.1:8761/eureka/
+  instance:
+    hostname: ${spring.cloud.client.ipAddress}
+    status-page-url: http://${eureka.instance.hostname}:${server.port}/swagger-ui.html
+server:
+  port: 6111
+spring:
+  application:
+    name: ribbon
+  instance:
+    prefer-ip-address: true
+  #-------------------数据库配置开始----------------------
+  datasource:
+    master:
+      driverClassName: com.mysql.cj.jdbc.Driver
+      url: jdbc:mysql://192.168.1.124:3306/devcloud?characterEncoding=utf8&serverTimezone=GMT%2B8
+      username: root
+      password: a123@Mysql,a123 #hbzxt.123
+      idleTimeout: 1800000
+      initialSize: 5  # 初始化连接数
+      minIdle: 5      # 最小空闲连接数
+      maxActive: 20   # 最大活动连接数
+      maxWait: 60000  # 配置获取连接等待超时的时间
+      timeBetweenEvictionRunsMillis: 60000  # 配置间隔多久才进行一次检测，检测需要关闭的空闲连接，单位是毫秒
+      minEvictableIdleTimeMillis: 300000    # 配置一个连接在池中最小生存的时间，单位是毫秒
+      validationQuery: SELECT 1             # 校验SQL
+      testWhileIdle: true
+      testOnBorrow: false
+      testOnReturn: false
+      poolPreparedStatements: true          # 打开PSCache，并且指定每个连接上PSCache的大小
+      maxPoolPreparedStatementPerConnectionSize: 20
+      filters: stat,wall                    # 配置监控统计拦截的filters，去掉后监控界面sql无法统计，'wall'用于防火墙
+      connectionProperties: druid.stat.mergeSql=true;druid.stat.slowSqlMillis=5000  # 通过connectProperties属性来打开mergeSql功能；慢SQL记录
+      useGlobalDataSourceStat: true         # 合并多个DruidDataSource的监控数据
+  #-------------------缓存配置开始----------------------
+  redis:
+    database: 0
+    host: iloomo.com
+    port: 5379
+    password: a123@redis,a123
+    jedis:
+      pool:
+        max-idle: 8
+        min-idle: 0
+        max-active: 8
+        max-wait: -1
+    timeout: 5000
+  session:
+    timeout: 3600
+  #-------------------缓存配置结束----------------------
+ribbon:
+  ReadTimeout: 60000
+  ConnectTimeout: 60000
+  MaxAutoRetries: 1 #同一台实例最大重试次数,不包括首次调用
+  MaxAutoRetriesNextServer: 1 #重试负载均衡其他的实例最大重试次数,不包括首次调用
+  OkToRetryOnAllOperations: false  #是否所有操作都重试
+zuul:
+  max:
+    host:
+      connections: 500
+  host:
+    socket-timeout-millis: 60000
+    connect-timeout-millis: 60000
+  routes:
+    saascore-service:
+      path: /core/**
+      serviceId: saascore-service
+      sensitiveHeaders: "*"
+    dev-service:
+      path: /dev/**
+      serviceId: dev-service
+      sensitiveHeaders: "*"
+    customer-service:
+      path: /customer/**
+      serviceId: customer-service
+      sensitiveHeaders: "*"
+    task-service:
+      path: /task/**
+      serviceId: task-service
+      sensitiveHeaders: "*"
+    shop-service:
+      path: /shop/**
+      serviceId: shop-service
+      sensitiveHeaders: "*"
+    weapp-service:
+      path: /weapp/**
+      serviceId: weapp-service
+      sensitiveHeaders: "*"
+    console-service:
+      path: /console/**
+      serviceId: console-service
+      sensitiveHeaders: "*"
+    bus-service:
+      path: /bus/**
+      serviceId: bus-service
+      sensitiveHeaders: "*"
+    city-service:
+      path: /city/**
+      serviceId: city-service
+      sensitiveHeaders: "*"
+    shop-crm:
+      path: /sc/**
+      serviceId: shop-crm
+      sensitiveHeaders: "*"
+    car-care:
+      path: /car/**
+      serviceId: car-care
+      sensitiveHeaders: "*"
+    sales-service:
+      path: /sales/**
+      serviceId: sales-service
+      sensitiveHeaders: "*"
+    message-service:
+      path: /messagetask/**
+      serviceId: message-service
+      sensitiveHeaders: "*"
+    permission=service:
+      path: /permission/**
+      serviceId: permission-service
+      sensitiveHeaders: "*"
+    setting-service:
+      path: /set/**
+      serviceId: setting-service
+      sensitiveHeaders: "*"
+    easyad-service:
+      path: /easyad/**
+      serviceId: easyad-service
+      sensitiveHeaders: "*"
+hystrix:
+  command:
+    default:
+      execution:
+        timeout:
+          enabled: true
+        isolation:
+          thread:
+            timeoutInMilliseconds: 10000
+iloomo:
+  debug: ture

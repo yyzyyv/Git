@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bmsoft.analysis.wjztoncase.mapper.WxjsOrgnazitionMapper">
+
+  <insert id="insertAJJCXX" parameterType="com.bmsoft.analysis.wjztoncase.model.Test">
+
+    insert into TYYW_GG_AJJBXX (BMSAH,TYSAH,SFSC,SFYGXTSJ,CBDW_BM,CBDW_MC,FQDWBM,FQL,CJSJ,
+    ZHXGSJ,SLRQ,AJMC,AJLB_BM,AJLB_MC,YSAY_AYDM,YSAY_AYMC,YSDW_DWMC,YSDW_DWDM,DQJD,SFDBAJ,SFSWAJ,SFZXHD,
+    YJZT,JYYJZT,SFJBAJ)
+     values (#{bMSAH},#{tYSAH},#{sFSC},
+    #{sFYGXTSJ},#{cBDW_BM},#{cBDW_MC},#{fQDWBM},#{fQL},#{cJSJ},#{zHXGSJ},#{sLRQ},#{aJMC},#{aJLB_BM},
+    #{aJLB_MC},#{ySAY_AYDM},#{ySAY_AYMC},#{ySDW_DWMC},#{ySDW_DWDM},#{dQJD},#{sfdbaj},#{sfswaj},#{sfzxhd}
+    ,#{yjzt},#{jyyjzt},#{sfjbaj}
+    )
+
+</insert>
+
+  <insert id="insertXYRJBXX" parameterType="com.bmsoft.analysis.wjztoncase.model.Test">
+
+    insert into TYYW_GG_XYRJBXX (BMSAH,TYSAH,XYRBH,SFSC,CBDW_BM,CBDW_MC,FQDWBM,FQL,CJSJ,
+    ZHXGSJ,SFZF,XM)
+     values (#{xyrbmsah},#{xyrtysah},#{xyrbh},#{xyrsfsc},#{xyrcbdwbm},#{xyrcbdwmc},#{xyrfqdwbm},
+    #{xyrfql},#{xyrcjsj},#{xyrzhxgsj},#{xyrsfzf},#{xyrxm}
+    )
+</insert>
+
+  <insert id="insertXYRQKXX" parameterType="com.bmsoft.analysis.wjztoncase.model.Test">
+
+    insert into TYYW_GS_XYRQK (BMSAH,TYSAH,XYRBH,SFSC,CBDW_BM,CBDW_MC,FQDWBM,FQL,CJSJ,
+    ZHXGSJ,SJRQ,CHQSRQ)
+     values (#{xyrbmsah},#{xyrtysah},#{xyrbh},#{xyrsfsc},#{xyrcbdwbm},#{xyrcbdwmc},#{xyrfqdwbm},
+     #{xyrfql},#{xyrcjsj},#{xyrzhxgsj},#{sjrq},#{cHQSRQ}
+    )
+</insert>
+
+  <insert id="insertSCQS" parameterType="com.bmsoft.analysis.wjztoncase.model.Test">
+
+    insert into TYYW_GS_SCQS (BMSAH,TYSAH,SJQK_MC,TCKSRQ,SJRQ)
+     values (#{bMSAH},#{tYSAH},#{sJQKMC},#{tCKSRQ},#{sjrq})
+</insert>
+
+  <insert id="insertLajd" parameterType="com.bmsoft.analysis.wjztoncase.model.Test">
+
+    insert into TYYW_ZJ_LAJD (BMSAH,TYSAH,SFSC,CBDW_BM,CBDW_MC,FQDWBM,FQL,CJSJ,
+    ZHXGSJ,LATZGACARQ,LAGAJGZDCARQ,GAJGZDLARQ,TZGAJGLARQ)
+     values (#{bMSAH},#{tYSAH},#{sFSC},
+    #{cBDW_BM},#{cBDW_MC},#{fQDWBM},#{fQL},#{cJSJ},#{zHXGSJ},#{cJSJ},#{cJSJ},#{cJSJ},#{cJSJ})
+</insert>
+
+
+  <resultMap id="ResultMap" type="com.bmsoft.analysis.wjztoncase.model.WxjsOrgnatition">
+    <result column="ORG_LEV4_CODE" property="ORG_LEV4_CODE" jdbcType="VARCHAR"/>
+    <result column="ORG_LEV4_NAME" property="ORG_LEV4_NAME" jdbcType="VARCHAR"/>
+  </resultMap>
+
+  <select id="getAllOrgnatition" resultMap="ResultMap">
+
+    select ORG_LEV4_CODE,ORG_LEV4_NAME from DIM_ORGNAZITION_QG where
+    ORG_LEV2_CODE='110000' and ORG_LEV4_CODE in('110092','110101')
+  </select>
+
+</mapper>

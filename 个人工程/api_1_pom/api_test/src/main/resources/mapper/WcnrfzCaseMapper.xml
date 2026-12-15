@@ -1,0 +1,395 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bmsoft.analysis.wcnrfzzt.mapper.WcnrfzCaseMapper">
+
+  <resultMap id="targetResultMap" type="com.bmsoft.analysis.wjztoncase.model.TargetResultMap">
+    <result column="targetName" property="targetName" jdbcType="VARCHAR"/>
+    <result column="firstTargetName" property="firstTargetName" jdbcType="VARCHAR"/>
+    <result column="secondTargetName" property="secondTargetName" jdbcType="VARCHAR"/>
+    <result column="targetValue" property="targetValue" jdbcType="INTEGER"/>
+  </resultMap>
+
+<!-- 受理案件数 -->
+  <select id="getAcceptCaseCount"
+    parameterType="com.bmsoft.analysis.wjztoncase.model.WjztoncaseRequestDTO"
+    resultType="java.lang.Integer">
+    SELECT COUNT(A.BMSAH) FROM TYYW_GG_AJJBXX A
+	INNER JOIN (SELECT BMSAH,SJRQ,SJQK_DM,SFYWCNBHR,SFYWCNBHR1,SFSC 
+		 		FROM TYYW_GS_SCQS 
+		 		UNION ALL 
+		 		SELECT BMSAH,SJRQ,SJQK_DM,SFYWCNBHR,SFYWCNBHR1,SFSC 
+				FROM TYYW_WJ_SCQS) B ON A.BMSAH = B.BMSAH
+	LEFT JOIN  (SELECT BMSAH 
+				FROM TYYW_GG_XYRJBXX 
+				WHERE ZASNL &gt; 13  AND ZASNL &lt; 18 AND SFSC = 'N' GROUP BY BMSAH) C ON B.BMSAH = C.BMSAH
+	INNER JOIN DIM_ORGNAZITION_QG D ON A.CBDW_BM=D.ORG_LEV4_CODE
+	WHERE A.SFSC = 'N' AND B.SFSC = 'N' 
+	AND (A.AJLB_BM = '0301' AND (C.BMSAH IS NOT NULL OR IFNULL(B.SFYWCNBHR,'N') = 'Y' OR IFNULL(B.SFYWCNBHR1,'N') = 'Y') OR A.AJLB_BM IN ('0314','1722'))
+	AND IFNULL(B.SJQK_DM,'0') NOT BETWEEN '0322110106000' AND '0322110107000'
+    <if test="regionCode != null and regionCode != '' ">
+       and ORG_LEV4_CODE = #{regionCode}
+    </if>
+    <if test="cityCode != null and cityCode != '' ">
+        and ORG_LEV3_CODE = #{cityCode}
+    </if>
+    <if test="provinceCode != null and provinceCode != '' ">
+        and ORG_LEV2_CODE = #{provinceCode}
+    </if>
+	AND (SLRQ &gt;= #{beginTime}  AND SLRQ &lt; #{endTime})
+  </select>
+
+<!-- 起诉案件数 -->
+  <select id="getActionCaseCount"
+    parameterType="com.bmsoft.analysis.wjztoncase.model.WjztoncaseRequestDTO"
+    resultType="java.lang.Integer">
+    SELECT COUNT(A.BMSAH) COUNT(DISTINCT A.BMSAH) FROM TYYW_GG_AJJBXX A
+	INNER JOIN (SELECT BMSAH,SJRQ,SJQK_DM,SJQK_MC,SFYWCNBHR,SFYWCNBHR1,SFSC 
+				FROM TYYW_GS_SCQS 
+				UNION ALL 
+				SELECT BMSAH,SJRQ,SJQK_DM,SJQK_MC,SFYWCNBHR,SFYWCNBHR1,SFSC 
+				FROM TYYW_WJ_SCQS) B ON A.BMSAH = B.BMSAH
+	LEFT JOIN  (SELECT BMSAH 
+			 	FROM TYYW_GG_XYRJBXX 
+			 	WHERE ZASNL &gt; 13  AND ZASNL &lt; 18 AND SFSC = 'N' GROUP BY BMSAH) C ON B.BMSAH = C.BMSAH
+	INNER JOIN DIM_ORGNAZITION_QG E ON A.CBDW_BM=E.ORG_LEV4_CODE
+	INNER JOIN DIM_AJLB G ON A.AJLB_BM=G.AJLBBM
+	WHERE A.SFSC = 'N' AND B.SFSC = 'N' 
+	AND (A.AJLB_BM = '0301' AND (C.BMSAH IS NOT NULL OR IFNULL(B.SFYWCNBHR,'N') = 'Y' OR IFNULL(B.SFYWCNBHR1,'N') = 'Y') OR A.AJLB_BM IN ('0314','1722'))
+	AND SJQK_MC='起诉'
+    <if test="regionCode != null and regionCode != '' ">
+        and E.ORG_LEV4_CODE = #{regionCode}
+    </if>
+    <if test="cityCode != null and cityCode != '' ">
+        and E.ORG_LEV3_CODE = #{cityCode}
+    </if>
+    <if test="provinceCode != null and provinceCode != '' ">
+        and E.ORG_LEV2_CODE = #{provinceCode}
+    </if>
+	AND (B.SJRQ &gt;= #{beginTime} AND B.SJRQ &lt;= #{endTime})
+  </select>
+
+  <!-- 不起诉案件数 -->
+  <select id="getNoActionCaseCount"
+    parameterType="com.bmsoft.analysis.wjztoncase.model.WjztoncaseRequestDTO"
+    resultType="java.lang.Integer">
+   SELECT COUNT(A.BMSAH) FROM TYYW_GG_AJJBXX A
+	INNER JOIN (SELECT BMSAH,SJRQ,SJQK_DM,SJQK_MC,SFYWCNBHR,SFYWCNBHR1,SFSC 
+				FROM TYYW_GS_SCQS 
+				UNION ALL 
+				SELECT BMSAH,SJRQ,SJQK_DM,SJQK_MC,SFYWCNBHR,SFYWCNBHR1,SFSC 
+				FROM TYYW_WJ_SCQS) B ON A.BMSAH = B.BMSAH
+	LEFT JOIN (SELECT BMSAH FROM TYYW_GG_XYRJBXX WHERE ZASNL &gt; 13  AND ZASNL &lt; 18 AND SFSC = 'N' GROUP BY BMSAH) C ON B.BMSAH = C.BMSAH
+	INNER JOIN DIM_ORGNAZITION_QG E ON A.CBDW_BM=E.ORG_LEV4_CODE
+	INNER JOIN DIM_AJLB G ON A.AJLB_BM=G.AJLBBM
+	WHERE A.SFSC = 'N' AND B.SFSC = 'N' 
+	AND (A.AJLB_BM = '0301' AND (C.BMSAH IS NOT NULL OR IFNULL(B.SFYWCNBHR,'N') = 'Y' OR IFNULL(B.SFYWCNBHR1,'N') = 'Y') OR A.AJLB_BM IN ('0314','1722'))
+    <if test="regionCode != null and regionCode != '' ">
+        and ORG_LEV4_CODE = #{regionCode}
+    </if>
+    <if test="cityCode != null and cityCode != '' ">
+        and ORG_LEV3_CODE = #{cityCode}
+    </if>
+    <if test="provinceCode != null and provinceCode != '' ">
+        and ORG_LEV2_CODE = #{provinceCode}
+    </if>
+	AND (B.SJRQ &gt;= #{beginTime} AND B.SJRQ &lt;= #{endTime})
+	AND SJQK_MC LIKE '%不起诉%'
+  </select>
+
+<!-- 撤回起诉案件数 -->
+  <select id="getRecallActionCaseCount"
+    parameterType="com.bmsoft.analysis.wjztoncase.model.WjztoncaseRequestDTO"
+    resultType="java.lang.Integer">
+    SELECT COUNT(DISTINCT A.BMSAH) FROM TYYW_GG_AJJBXX A
+	INNER JOIN (SELECT BMSAH,SFYWCNBHR,SFYWCNBHR1,SFSC 
+				FROM TYYW_GS_SCQS 
+				UNION ALL 
+				SELECT BMSAH,SFYWCNBHR,SFYWCNBHR1,SFSC FROM TYYW_WJ_SCQS) B ON A.BMSAH = B.BMSAH
+	INNER JOIN TYYW_GG_XYRJBXX C ON B.BMSAH = C.BMSAH
+	INNER JOIN (SELECT BMSAH,XYRBH,CHQSRQ,SFSC 
+				FROM TYYW_GS_XYRQK 
+				UNION ALL 
+				SELECT BMSAH,XYRBH,CHQSRQ,SFSC FROM TYYW_WJ_XYRQK) D ON C.BMSAH = D.BMSAH AND C.XYRBH = D.XYRBH
+	LEFT JOIN  (SELECT BMSAH 
+				FROM TYYW_GG_XYRJBXX WHERE ZASNL &gt; 13  AND ZASNL &lt; 18 AND SFSC = 'N' GROUP BY BMSAH) E ON B.BMSAH = E.BMSAH
+	INNER JOIN DIM_ORGNAZITION_QG G ON A.CBDW_BM=G.ORG_LEV4_CODE
+	WHERE A.SFSC = 'N' AND B.SFSC = 'N' 
+	<if test="regionCode != null and regionCode != '' ">
+        and ORG_LEV4_CODE = #{regionCode}
+    </if>
+    <if test="cityCode != null and cityCode != '' ">
+        and ORG_LEV3_CODE = #{cityCode}
+    </if>
+    <if test="provinceCode != null and provinceCode != '' ">
+        and ORG_LEV2_CODE = #{provinceCode}
+    </if>
+	AND (A.AJLB_BM = '0301' AND (E.BMSAH IS NOT NULL OR IFNULL(B.SFYWCNBHR,'N') = 'Y' OR IFNULL(B.SFYWCNBHR1,'N') = 'Y') OR A.AJLB_BM IN ('0314','1722'))
+    AND (CHQSRQ &gt;= #{beginTime} AND CHQSRQ &lt;= #{endTime})
+  </select>
+
+  <select id="getJdlaCaseCount"
+    parameterType="com.bmsoft.analysis.wjztoncase.model.WjztoncaseRequestDTO"
+    resultType="java.lang.Integer">
+    SELECT COUNT(A.BMSAH) FROM TYYW_GG_AJJBXX A
+	INNER JOIN (SELECT BMSAH,GAJGZDLARQ,GAZXTZLARQ,JDLX_DM,SFSC 
+				FROM TYYW_ZJ_LAJD 
+				UNION ALL 
+				SELECT BMSAH,GAJGZDLARQ,GAZXTZLARQ,JDLX_DM,SFSC FROM TYYW_WJ_LAJD) B ON A.BMSAH = B.BMSAH
+	LEFT JOIN  (SELECT BMSAH 
+				FROM TYYW_GG_XYRJBXX 
+				WHERE ZASNL &gt; 13  AND ZASNL &lt; 18 AND SFSC = 'N' GROUP BY BMSAH) C ON B.BMSAH = C.BMSAH
+	INNER JOIN DIM_ORGNAZITION_QG E ON A.CBDW_BM=E.ORG_LEV4_CODE
+	INNER JOIN DIM_AJLB G ON A.AJLB_BM=G.AJLBBM
+	WHERE A.SFSC = 'N' AND B.SFSC = 'N' 
+	AND (A.AJLB_BM = '0204'  OR A.AJLB_BM IN ('1704'))
+	AND GAJGZDLARQ IS NOT NULL 
+   <if test="regionCode != null and regionCode != '' ">
+        and ORG_LEV4_CODE = #{regionCode}
+    </if>
+    <if test="cityCode != null and cityCode != '' ">
+        and ORG_LEV3_CODE = #{cityCode}
+    </if>
+    <if test="provinceCode != null and provinceCode != '' ">
+        and ORG_LEV2_CODE = #{provinceCode}
+    </if>
+    AND (A.SLRQ&gt;= #{beginTime} AND A.SLRQ&lt;= #{endTime})
+  </select>
+
+  <select id="getJdcxCaseCount"
+    parameterType="com.bmsoft.analysis.wjztoncase.model.WjztoncaseRequestDTO"
+    resultType="java.lang.Integer">
+    SELECT COUNT(A.BMSAH) FROM TYYW_GG_AJJBXX A
+	INNER JOIN (SELECT BMSAH,LATZGACARQ,LAGAJGZDCARQ,JDLX_DM,SFSC 
+				FROM TYYW_ZJ_LAJD 
+				UNION ALL 
+				SELECT BMSAH,LATZGACARQ,LAGAJGZDCARQ,JDLX_DM,SFSC 
+				FROM TYYW_WJ_LAJD) B ON A.BMSAH = B.BMSAH
+	LEFT JOIN  (SELECT BMSAH 
+				FROM TYYW_GG_XYRJBXX 
+				WHERE ZASNL &gt; 13  AND ZASNL &lt; 18 AND SFSC = 'N' GROUP BY BMSAH) C ON B.BMSAH = C.BMSAH
+	INNER JOIN DIM_ORGNAZITION_QG E ON A.CBDW_BM=E.ORG_LEV4_CODE
+	INNER JOIN DIM_AJLB G ON A.AJLB_BM=G.AJLBBM
+	WHERE A.SFSC = 'N' AND B.SFSC = 'N' 
+	AND (A.AJLB_BM = '0204'  OR A.AJLB_BM IN ('1704'))
+	AND (LATZGACARQ IS NOT NULL OR LAGAJGZDCARQ IS NOT NULL)
+    <if test="regionCode != null and regionCode != '' ">
+        and ORG_LEV4_CODE = #{regionCode}
+    </if>
+    <if test="cityCode != null and cityCode != '' ">
+        and ORG_LEV3_CODE = #{cityCode}
+    </if>
+    <if test="provinceCode != null and provinceCode != '' ">
+        and ORG_LEV2_CODE = #{provinceCode}
+    </if>
+    AND (A.SLRQ &gt;= #{beginTime} AND A.SLRQ&lt;= #{endTime})
+  </select>
+
+  <select id="getAcceptCaseCountAnalysis"
+    parameterType="com.bmsoft.analysis.wjztoncase.model.WxjsRequestDTO"
+    resultMap="targetResultMap">
+	SELECT COUNT(A.BMSAH) targetValue,
+    ${analysisTargetCode}
+	FROM TYYW_GG_AJJBXX A
+	INNER JOIN (SELECT BMSAH,SJRQ,SJQK_DM,SFYWCNBHR,SFYWCNBHR1,SFSC 
+		 		FROM TYYW_GS_SCQS 
+		 		UNION ALL 
+		 		SELECT BMSAH,SJRQ,SJQK_DM,SFYWCNBHR,SFYWCNBHR1,SFSC 
+				FROM TYYW_WJ_SCQS) B ON A.BMSAH = B.BMSAH
+	LEFT JOIN  (SELECT BMSAH 
+				FROM TYYW_GG_XYRJBXX 
+				WHERE ZASNL &gt; 13  AND ZASNL &lt; 18 AND SFSC = 'N' GROUP BY BMSAH) C ON B.BMSAH = C.BMSAH
+	INNER JOIN DIM_ORGNAZITION_QG D ON A.CBDW_BM=D.ORG_LEV4_CODE
+	WHERE A.SFSC = 'N' AND B.SFSC = 'N' 
+	AND (A.AJLB_BM = '0301' AND (C.BMSAH IS NOT NULL OR IFNULL(B.SFYWCNBHR,'N') = 'Y' OR IFNULL(B.SFYWCNBHR1,'N') = 'Y') OR A.AJLB_BM IN ('0314','1722'))
+	AND IFNULL(B.SJQK_DM,'0') NOT BETWEEN '0322110106000' AND '0322110107000'
+    <if test="regionCode != null and regionCode != '' ">
+       and ORG_LEV4_CODE = #{regionCode}
+    </if>
+    <if test="cityCode != null and cityCode != '' ">
+        and ORG_LEV3_CODE = #{cityCode}
+    </if>
+    <if test="provinceCode != null and provinceCode != '' ">
+        and ORG_LEV2_CODE = #{provinceCode}
+    </if>
+	AND (SLRQ &gt;= #{beginTime}  AND SLRQ &lt; #{endTime})
+    <if test="analysisConditon != null and analysisConditon != '' ">
+      ${analysisConditon}
+    </if>
+    
+  </select>
+
+  <select id="getActionCaseCountAnalysis"
+    parameterType="com.bmsoft.analysis.wjztoncase.model.WxjsRequestDTO"
+    resultMap="targetResultMap">
+	SELECT COUNT(A.BMSAH) COUNT(DISTINCT A.BMSAH)  targetValue,
+    ${analysisTargetCode}
+    FROM TYYW_GG_AJJBXX A
+	INNER JOIN (SELECT BMSAH,SJRQ,SJQK_DM,SJQK_MC,SFYWCNBHR,SFYWCNBHR1,SFSC 
+				FROM TYYW_GS_SCQS 
+				UNION ALL 
+				SELECT BMSAH,SJRQ,SJQK_DM,SJQK_MC,SFYWCNBHR,SFYWCNBHR1,SFSC 
+				FROM TYYW_WJ_SCQS) B ON A.BMSAH = B.BMSAH
+	LEFT JOIN  (SELECT BMSAH 
+			 	FROM TYYW_GG_XYRJBXX 
+			 	WHERE ZASNL &gt; 13  AND ZASNL &lt; 18 AND SFSC = 'N' GROUP BY BMSAH) C ON B.BMSAH = C.BMSAH
+	INNER JOIN DIM_ORGNAZITION_QG E ON A.CBDW_BM=E.ORG_LEV4_CODE
+	INNER JOIN DIM_AJLB G ON A.AJLB_BM=G.AJLBBM
+	WHERE A.SFSC = 'N' AND B.SFSC = 'N' 
+	AND (A.AJLB_BM = '0301' AND (C.BMSAH IS NOT NULL OR IFNULL(B.SFYWCNBHR,'N') = 'Y' OR IFNULL(B.SFYWCNBHR1,'N') = 'Y') OR A.AJLB_BM IN ('0314','1722'))
+	AND SJQK_MC='起诉'
+    <if test="regionCode != null and regionCode != '' ">
+        and E.ORG_LEV4_CODE = #{regionCode}
+    </if>
+    <if test="cityCode != null and cityCode != '' ">
+        and E.ORG_LEV3_CODE = #{cityCode}
+    </if>
+    <if test="provinceCode != null and provinceCode != '' ">
+        and E.ORG_LEV2_CODE = #{provinceCode}
+    </if>
+	AND (B.SJRQ &gt;= #{beginTime} AND B.SJRQ &lt;= #{endTime})
+    <if test="analysisConditon != null and analysisConditon != '' ">
+
+      ${analysisConditon}
+    </if>
+  </select>
+
+  <select id="getTargetViewActionCountBQS"
+    parameterType="com.bmsoft.analysis.wjztoncase.model.WxjsRequestDTO"
+    resultMap="targetResultMap">
+	SELECT COUNT(A.BMSAH) targetValue,
+    ${analysisTargetCode}
+	FROM TYYW_GG_AJJBXX A
+	INNER JOIN (SELECT BMSAH,SJRQ,SJQK_DM,SJQK_MC,SFYWCNBHR,SFYWCNBHR1,SFSC 
+				FROM TYYW_GS_SCQS 
+				UNION ALL 
+				SELECT BMSAH,SJRQ,SJQK_DM,SJQK_MC,SFYWCNBHR,SFYWCNBHR1,SFSC 
+				FROM TYYW_WJ_SCQS) B ON A.BMSAH = B.BMSAH
+	LEFT JOIN (SELECT BMSAH FROM TYYW_GG_XYRJBXX WHERE ZASNL &gt; 13  AND ZASNL &lt; 18 AND SFSC = 'N' GROUP BY BMSAH) C ON B.BMSAH = C.BMSAH
+	INNER JOIN DIM_ORGNAZITION_QG E ON A.CBDW_BM=E.ORG_LEV4_CODE
+	INNER JOIN DIM_AJLB G ON A.AJLB_BM=G.AJLBBM
+	WHERE A.SFSC = 'N' AND B.SFSC = 'N' 
+	AND (A.AJLB_BM = '0301' AND (C.BMSAH IS NOT NULL OR IFNULL(B.SFYWCNBHR,'N') = 'Y' OR IFNULL(B.SFYWCNBHR1,'N') = 'Y') OR A.AJLB_BM IN ('0314','1722'))
+    <if test="regionCode != null and regionCode != '' ">
+        and ORG_LEV4_CODE = #{regionCode}
+    </if>
+    <if test="cityCode != null and cityCode != '' ">
+        and ORG_LEV3_CODE = #{cityCode}
+    </if>
+    <if test="provinceCode != null and provinceCode != '' ">
+        and ORG_LEV2_CODE = #{provinceCode}
+    </if>
+	AND (B.SJRQ &gt;= #{beginTime} AND B.SJRQ &lt;= #{endTime})
+	AND SJQK_MC LIKE '%不起诉%'
+    <if test="analysisConditon != null and analysisConditon != '' ">
+
+      ${analysisConditon}
+    </if>
+  </select>
+
+  <select id="getChqsajs"
+    parameterType="com.bmsoft.analysis.wjztoncase.model.WxjsRequestDTO"
+    resultMap="targetResultMap">
+	SELECT COUNT(DISTINCT A.BMSAH) targetValue,
+    ${analysisTargetCode}
+	FROM TYYW_GG_AJJBXX A
+	INNER JOIN (SELECT BMSAH,SFYWCNBHR,SFYWCNBHR1,SFSC 
+				FROM TYYW_GS_SCQS 
+				UNION ALL 
+				SELECT BMSAH,SFYWCNBHR,SFYWCNBHR1,SFSC FROM TYYW_WJ_SCQS) B ON A.BMSAH = B.BMSAH
+	INNER JOIN TYYW_GG_XYRJBXX C ON B.BMSAH = C.BMSAH
+	INNER JOIN (SELECT BMSAH,XYRBH,CHQSRQ,SFSC 
+				FROM TYYW_GS_XYRQK 
+				UNION ALL 
+				SELECT BMSAH,XYRBH,CHQSRQ,SFSC FROM TYYW_WJ_XYRQK) D ON C.BMSAH = D.BMSAH AND C.XYRBH = D.XYRBH
+	LEFT JOIN  (SELECT BMSAH 
+				FROM TYYW_GG_XYRJBXX WHERE ZASNL &gt; 13  AND ZASNL &lt; 18 AND SFSC = 'N' GROUP BY BMSAH) E ON B.BMSAH = E.BMSAH
+	INNER JOIN DIM_ORGNAZITION_QG G ON A.CBDW_BM=G.ORG_LEV4_CODE
+	WHERE A.SFSC = 'N' AND B.SFSC = 'N' 
+	<if test="regionCode != null and regionCode != '' ">
+        and ORG_LEV4_CODE = #{regionCode}
+    </if>
+    <if test="cityCode != null and cityCode != '' ">
+        and ORG_LEV3_CODE = #{cityCode}
+    </if>
+    <if test="provinceCode != null and provinceCode != '' ">
+        and ORG_LEV2_CODE = #{provinceCode}
+    </if>
+	AND (A.AJLB_BM = '0301' AND (E.BMSAH IS NOT NULL OR IFNULL(B.SFYWCNBHR,'N') = 'Y' OR IFNULL(B.SFYWCNBHR1,'N') = 'Y') OR A.AJLB_BM IN ('0314','1722'))
+    AND (CHQSRQ &gt;= #{beginTime} AND CHQSRQ &lt;= #{endTime})
+    <if test="analysisConditon != null and analysisConditon != '' ">
+
+      ${analysisConditon}
+    </if>
+  </select>
+
+  <select id="getResultMapJdlaajs"
+    parameterType="com.bmsoft.analysis.wjztoncase.model.WxjsRequestDTO"
+    resultMap="targetResultMap">
+	SELECT COUNT(A.BMSAH) targetValue,
+    ${analysisTargetCode}
+	FROM TYYW_GG_AJJBXX A
+	INNER JOIN (SELECT BMSAH,GAJGZDLARQ,GAZXTZLARQ,JDLX_DM,SFSC 
+				FROM TYYW_ZJ_LAJD 
+				UNION ALL 
+				SELECT BMSAH,GAJGZDLARQ,GAZXTZLARQ,JDLX_DM,SFSC FROM TYYW_WJ_LAJD) B ON A.BMSAH = B.BMSAH
+	LEFT JOIN  (SELECT BMSAH 
+				FROM TYYW_GG_XYRJBXX 
+				WHERE ZASNL &gt; 13  AND ZASNL &lt; 18 AND SFSC = 'N' GROUP BY BMSAH) C ON B.BMSAH = C.BMSAH
+	INNER JOIN DIM_ORGNAZITION_QG E ON A.CBDW_BM=E.ORG_LEV4_CODE
+	INNER JOIN DIM_AJLB G ON A.AJLB_BM=G.AJLBBM
+	WHERE A.SFSC = 'N' AND B.SFSC = 'N' 
+	AND (A.AJLB_BM = '0204'  OR A.AJLB_BM IN ('1704'))
+	AND GAJGZDLARQ IS NOT NULL 
+   <if test="regionCode != null and regionCode != '' ">
+        and ORG_LEV4_CODE = #{regionCode}
+    </if>
+    <if test="cityCode != null and cityCode != '' ">
+        and ORG_LEV3_CODE = #{cityCode}
+    </if>
+    <if test="provinceCode != null and provinceCode != '' ">
+        and ORG_LEV2_CODE = #{provinceCode}
+    </if>
+    AND (A.SLRQ&gt;= #{beginTime} AND A.SLRQ&lt;= #{endTime})
+    <if test="analysisConditon != null and analysisConditon != '' ">
+
+      ${analysisConditon}
+    </if>
+  </select>
+
+  <select id="getResultMapJdcxajs"
+    parameterType="com.bmsoft.analysis.wjztoncase.model.WxjsRequestDTO"
+    resultMap="targetResultMap">
+    SELECT COUNT(A.BMSAH) targetValue,
+    ${analysisTargetCode}
+	FROM TYYW_GG_AJJBXX A
+	INNER JOIN (SELECT BMSAH,LATZGACARQ,LAGAJGZDCARQ,JDLX_DM,SFSC 
+				FROM TYYW_ZJ_LAJD 
+				UNION ALL 
+				SELECT BMSAH,LATZGACARQ,LAGAJGZDCARQ,JDLX_DM,SFSC 
+				FROM TYYW_WJ_LAJD) B ON A.BMSAH = B.BMSAH
+	LEFT JOIN  (SELECT BMSAH 
+				FROM TYYW_GG_XYRJBXX 
+				WHERE ZASNL &gt; 13  AND ZASNL &lt; 18 AND SFSC = 'N' GROUP BY BMSAH) C ON B.BMSAH = C.BMSAH
+	INNER JOIN DIM_ORGNAZITION_QG E ON A.CBDW_BM=E.ORG_LEV4_CODE
+	INNER JOIN DIM_AJLB G ON A.AJLB_BM=G.AJLBBM
+	WHERE A.SFSC = 'N' AND B.SFSC = 'N' 
+	AND (A.AJLB_BM = '0204'  OR A.AJLB_BM IN ('1704'))
+	AND (LATZGACARQ IS NOT NULL OR LAGAJGZDCARQ IS NOT NULL)
+    <if test="regionCode != null and regionCode != '' ">
+        and ORG_LEV4_CODE = #{regionCode}
+    </if>
+    <if test="cityCode != null and cityCode != '' ">
+        and ORG_LEV3_CODE = #{cityCode}
+    </if>
+    <if test="provinceCode != null and provinceCode != '' ">
+        and ORG_LEV2_CODE = #{provinceCode}
+    </if>
+    AND (A.SLRQ&gt;= #{beginTime} AND A.SLRQ&lt;= #{endTime})
+    <if test="analysisConditon != null and analysisConditon != '' ">
+
+      ${analysisConditon}
+    </if>
+  </select>
+
+</mapper>

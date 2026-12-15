@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<artifactId>api_2_ui</artifactId>
+
+	<name>api-me</name>
+	<url>http://www.maven.com</url>
+	<parent>
+		<groupId>pom</groupId>
+		<artifactId>api_1_pom</artifactId>
+		<version>1</version>
+	</parent>
+	<dependencies>
+		<dependency>
+			<groupId>pom</groupId>
+			<artifactId>api_3_es5_6</artifactId>
+			<version>1</version>
+		</dependency>
+		<dependency>
+			<groupId>pom</groupId>
+			<artifactId>api_4_es2_3</artifactId>
+			<version>1</version>
+		</dependency>
+	</dependencies>
+</project>

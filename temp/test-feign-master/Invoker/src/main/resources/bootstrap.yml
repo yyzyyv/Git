@@ -1,0 +1,15 @@
+server:
+  port: 9013
+
+spring:
+  application:
+    name: feign-invoker
+  cloud:
+    nacos:
+      discovery:
+        server-addr: localhost:8848
+        namespace: bb7738d3-56bd-440e-98bf-793c610c62c7
+      config:
+        server-addr: localhost:8848
+        namespace: bb7738d3-56bd-440e-98bf-793c610c62c7
+

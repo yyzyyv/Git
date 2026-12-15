@@ -1,0 +1,65 @@
+package com.api;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import com.controller.Es2_3Controller;
+import com.controller.Es5_6Controller;
+import com.entity.BaseTerms;
+import com.jfinal.core.Controller;
+import com.swagger.annotation.ActionApi;
+import com.swagger.annotation.Api;
+import com.swagger.annotation.Param;
+import com.swagger.annotation.Params;
+
+@Api(remark = "BaseApi，通过sort将其顺序调整到最前", sort = 2)
+public class Es5_6Api extends Controller {
+
+	@ActionApi(summary = "从index拷贝到index2", httpMethod = "get", sort = 2, consumes = "application/json")
+	@Params({ @Param(name = "esIp", remark = "ES IP地址", defaultValue = "127.0.0.1"),
+			@Param(name = "esPort", remark = "ES端口号", defaultValue = "9387"),
+			@Param(name = "clusterName", remark = "ES集群名", defaultValue = "elasticsearchZgy"),
+			@Param(name = "index", remark = "源index", defaultValue = "newadd"),
+			@Param(name = "type", remark = "源type", defaultValue = "jwwj"),
+			@Param(name = "index2", remark = "目标index", defaultValue = "newadd"),
+			@Param(name = "type2", remark = "目标type", defaultValue = "jwwj"),
+			@Param(name = "err", remark = "错误日志地址", defaultValue = "jwwj"), 
+			@Param(name = "count", remark = "需要删除的条数", defaultValue = "10")})
+	public void esCopy() {
+
+		BaseTerms eat = new BaseTerms();
+		eat.setEsIp(get("esIp"));
+		eat.setEsPort(get("esPort"));
+		eat.setClusterName(get("clusterName"));
+		eat.setIndex(get("index"));
+		eat.setType(get("type"));
+		eat.setIndex2(get("index2"));
+		eat.setType2(get("type2"));
+		eat.setErr(get("err"));
+		eat.setCount(Integer.parseInt(get("count")));
+		new Es5_6Controller(eat).esCopy();
+	}
+	@ActionApi(summary="index清空操作", httpMethod="get", sort=2, consumes="application/json")
+	@Params({
+		@Param(name="esIp", remark="ES IP地址", defaultValue="127.0.0.1"),
+		@Param(name="esPort", remark="ES端口号", defaultValue="9387"),
+		@Param(name="clusterName", remark="ES集群名", defaultValue="elasticsearchZgy"),
+		@Param(name="index", remark="源index", defaultValue="newadd"),
+		@Param(name="type", remark="源type", defaultValue="jwwj"),
+		@Param(name="err", remark="错误日志地址", defaultValue="jwwj")
+	})
+	public void clearIndex() {
+
+		BaseTerms eat = new BaseTerms();
+		eat.setEsIp(get("esIp"));
+		eat.setEsPort(get("esPort"));
+		eat.setClusterName(get("clusterName"));
+		eat.setIndex(get("index"));
+		eat.setType(get("type"));
+		eat.setErr(get("err"));
+		new Es2_3Controller(eat).clearIndex();
+		logger.info("index清空完成");
+	}
+
+	public Logger logger = LoggerFactory.getLogger(Es5_6Api.class);
+}

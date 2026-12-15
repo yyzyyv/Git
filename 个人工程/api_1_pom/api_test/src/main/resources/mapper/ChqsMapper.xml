@@ -1,0 +1,441 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bmsoft.analysis.zlfxchqs.mapper.ChqsMapper">
+    <select id="queryChqsajqk" parameterType="com.bmsoft.analysis.zlfx.model.ZlfxReq" resultType="java.util.Map">
+        SELECT
+        CHQSAJS,
+        CHQSAJPJS,
+        CHQSAJSZZ,
+        CHQSAJSL,
+        NVL(CASE WHEN A.CHQSRSL_LAST=0 THEN NULL ELSE ROUND((A.CHQSRSL-a.CHQSRSL_LAST)/A.CHQSRSL_LAST,4)*100||'%' END,0)  AS CHQSRSLTBZZ,
+        CHQSRPJS,
+        CHQSRS,
+        CHQSRSZZ,
+        CHQSRSL,
+        NVL(CASE WHEN A.CHQSAJSL_LAST=0 THEN NULL ELSE ROUND((A.CHQSAJSL-A.CHQSAJSL_LAST)/A.CHQSAJSL_LAST,4)*100||'%' END,0)  AS CHQSAJSLTBZZ
+        FROM (
+        SELECT A.CHQSRS,A.CHQSAJS,B.CHQSAJPJS,B.CHQSRPJS,
+        NVL(CASE WHEN A.QSRS=0 THEN NULL ELSE ROUND(A.CHQSRS/A.QSRS,2)*100 END,0)  AS CHQSRSL,
+        NVL(CASE WHEN A.QSAJS=0 THEN NULL ELSE ROUND(A.CHQSAJS/A.QSAJS,2)*100 END,0)  AS CHQSAJSL,
+        NVL(CASE WHEN A.QSRS_LAST=0 THEN NULL ELSE ROUND(A.CHQSRS_LAST/A.QSRS_LAST,2)*100 END,0)  AS CHQSRSL_LAST,
+        NVL(CASE WHEN A.QSAJS_LAST=0 THEN NULL ELSE ROUND(A.CHQSAJS_LAST/A.QSAJS_LAST,2)*100 END,0)  AS CHQSAJSL_LAST,
+        NVL(CASE WHEN A.CHQSRS_LAST =0 THEN NULL ELSE ROUND(A.CHQSRS/A.CHQSRS_LAST,2)*100||'%' END,0) AS CHQSRSTB,
+        NVL(CASE WHEN A.CHQSRS_LAST =0 THEN NULL ELSE ROUND((A.CHQSRS-A.CHQSRS_LAST)/A.CHQSRS_LAST,2)*100||'%' END,0) AS CHQSRSZZ,
+        NVL(CASE WHEN A.CHQSAJS_LAST =0 THEN NULL ELSE ROUND(A.CHQSAJS/A.CHQSAJS_LAST,2)*100||'%' END,0) AS CHQSAJSTB,
+        NVL(CASE WHEN A.CHQSAJS_LAST =0 THEN NULL ELSE ROUND((A.CHQSAJS-A.CHQSAJS_LAST)/A.CHQSAJS_LAST,2)*100||'%' END,0) AS CHQSAJSZZ
+        FROM (
+        SELECT
+        SUM(CASE WHEN A.SAS_DATE &gt;= #{beginTime} AND A.SAS_DATE &lt;= #{endTime} THEN QSRS ELSE 0 END)  QSRS,
+        SUM(CASE WHEN A.SAS_DATE &gt;=#{upBeginTime} AND A.SAS_DATE &lt;= #{upEndTime} THEN QSRS ELSE 0 END)  QSRS_LAST,
+        SUM(CASE WHEN A.SAS_DATE &gt;= #{beginTime} AND A.SAS_DATE &lt;= #{endTime} THEN CHQSRS ELSE 0 END)  CHQSRS,
+        SUM(CASE WHEN A.SAS_DATE &gt;= #{upBeginTime} AND A.SAS_DATE &lt;= #{upEndTime} THEN CHQSRS ELSE 0 END)  CHQSRS_LAST,
+        SUM(CASE WHEN A.SAS_DATE &gt;= #{beginTime} AND A.SAS_DATE &lt;= #{endTime} THEN QSAJS ELSE 0 END) QSAJS,
+        SUM(CASE WHEN A.SAS_DATE &gt;= #{upBeginTime} AND A.SAS_DATE &lt;= #{upEndTime} THEN QSAJS ELSE 0 END) QSAJS_LAST,
+        SUM(CASE WHEN A.SAS_DATE &gt;= #{beginTime} AND A.SAS_DATE &lt;= #{endTime} THEN CHQSAJS ELSE 0 END) CHQSAJS,
+        SUM(CASE WHEN A.SAS_DATE &gt;= #{upBeginTime} AND A.SAS_DATE &lt;= #{upEndTime} THEN CHQSAJS ELSE 0 END) CHQSAJS_LAST
+        FROM DM_TYYW_BQS_AJXX A
+        INNER JOIN DIM_ORGNAZITION_QG REG ON A.CBDW_BM = REG.ORG_LEV4_CODE
+        WHERE
+        ORG_LEV${lvl}_CODE=#{code}
+        ORDER BY 1
+        )A,
+        (
+        SELECT ROUND(AVG(SUM(CHQSAJS)),0)CHQSAJPJS, ROUND(AVG(SUM(CHQSRS)),0) CHQSRPJS
+        FROM  DM_TYYW_BQS_AJXX A
+        INNER JOIN DIM_ORGNAZITION_QG REG ON A.CBDW_BM = REG.ORG_LEV4_CODE
+        WHERE
+        ORG_LEV${lvl}_CODE = #{code}
+        <if test="beginTime != null and beginTime != ''">
+            AND A.SAS_DATE &gt;= #{beginTime}
+        </if>
+        <if test="endTime != null and endTime != ''">
+            AND A.SAS_DATE &lt;= #{endTime}
+        </if>
+        GROUP BY ORG_LEV${nextLvl}_CODE
+        )B
+        )A
+    </select>
+    <select id="queryChqsqxfb" parameterType="com.bmsoft.analysis.zlfx.model.ZlfxReq" resultType="java.util.Map">
+        SELECT
+        BCZFZSSRS,
+        NVL(CASE WHEN CHQSRS =0 THEN NULL ELSE ROUND(BCZFZSSRS/CHQSRS,4)*100||'%' END,0) AS BCZFZSSRSL,
+        FZSSBFBGRSWRS,
+        NVL(CASE WHEN CHQSRS =0 THEN NULL ELSE ROUND(FZSSBFBGRSWRS/CHQSRS,4)*100||'%' END,0) AS FZSSBFBGRSWRSL,
+        QJXZQWWHBDRS,
+        NVL(CASE WHEN CHQSRS =0 THEN NULL ELSE ROUND(QJXZQWWHBDRS/CHQSRS,4)*100||'%' END,0) AS QJXZQWWHBDRSL,
+        ZJBZHZZJFSBHRS,
+        NVL(CASE WHEN CHQSRS =0 THEN NULL ELSE ROUND(ZJBZHZZJFSBHRS/CHQSRS,4)*100||'%' END,0) AS ZJBZHZZJFSBHRSL,
+        FLHSFJSGBRS,
+        NVL(CASE WHEN CHQSRS =0 THEN NULL ELSE ROUND(FLHSFJSGBRS/CHQSRS,4)*100||'%' END,0) AS FLHSFJSGBRSL,
+        QTYYRS,
+        NVL(CASE WHEN CHQSRS =0 THEN NULL ELSE ROUND(QTYYRS/CHQSRS,4)*100||'%' END,0) AS QTYYRSL
+        FROM (
+        SELECT
+        SUM(CASE WHEN A.SAS_DATE &gt;= #{beginTime} AND A.SAS_DATE &lt;= #{endTime} THEN CHQSRS ELSE 0 END) CHQSRS,
+        SUM(CASE WHEN A.SAS_DATE &gt;= #{beginTime} AND A.SAS_DATE &lt;= #{endTime} THEN BCZFZSSRS ELSE 0 END) BCZFZSSRS,
+        SUM(CASE WHEN A.SAS_DATE &gt;= #{beginTime} AND A.SAS_DATE &lt;= #{endTime} THEN FZSSBFBGRSWRS ELSE 0 END) FZSSBFBGRSWRS,
+        SUM(CASE WHEN A.SAS_DATE &gt;= #{beginTime} AND A.SAS_DATE &lt;= #{endTime} THEN QJXZQWWHBDRS ELSE 0 END) QJXZQWWHBDRS,
+        SUM(CASE WHEN A.SAS_DATE &gt;= #{beginTime} AND A.SAS_DATE &lt;= #{endTime} THEN ZJBZHZZJFSBHRS ELSE 0 END) ZJBZHZZJFSBHRS,
+        SUM(CASE WHEN A.SAS_DATE &gt;= #{beginTime} AND A.SAS_DATE &lt;= #{endTime} THEN FLHSFJSGBRS ELSE 0 END) flhsfjsgbRS,
+        SUM(CASE WHEN A.SAS_DATE &gt;= #{beginTime} AND A.SAS_DATE &lt;= #{endTime} THEN QTYYRS ELSE 0 END) QTYYRS
+        FROM DM_TYYW_BQS_AJXX A
+        INNER JOIN DIM_ORGNAZITION_QG REG ON A.CBDW_BM = REG.ORG_LEV4_CODE
+        WHERE
+        ORG_LEV${lvl}_CODE=#{code}
+        )
+    </select>
+    <select id="queryChqsdb" parameterType="com.bmsoft.analysis.zlfx.model.ZlfxReq" resultType="java.util.Map">
+        SELECT
+        ORG_LEV${nextLvl}_CODE DWBM,
+        ORG_LEV${nextLvl}_NAME as "name",
+        A.CHQSRS as "value",
+        A.CHQSRS,
+        A.CHQSAJS,
+        NVL(CASE WHEN A.QSRS=0 THEN NULL ELSE ROUND(A.CHQSRS/A.QSRS,4)*100 END,0)  AS CHQSRSL,
+        NVL(CASE WHEN A.QSAJS=0 THEN NULL ELSE ROUND(A.CHQSAJS/A.QSAJS,4)*100 END,0)  AS CHQSAJSL,
+        NVL(CASE WHEN B.CHQSRPJS=0 THEN NULL ELSE ROUND((A.CHQSRS-B.CHQSRPJS)/B.CHQSRPJS,4)*100 END,0)  AS CHQSRSPJPLL,
+        NVL(CASE WHEN B.CHQSAJPJS=0 THEN NULL ELSE ROUND((A.CHQSAJS-B.CHQSAJPJS)/B.CHQSAJPJS,4)*100 END,0)  AS CHQSAJSPJPLL,
+        NVL(CASE WHEN C.CHQSRS=0 THEN NULL ELSE ROUND(A.CHQSRS/C.CHQSRS,4)*100 END,0)  AS CHQSRSZB,
+        NVL(CASE WHEN C.CHQSAJS=0 THEN NULL ELSE ROUND(A.CHQSAJS/C.CHQSAJS,4)*100 END,0)  AS CHQSAJSZB
+        FROM (
+        SELECT
+        ORG_LEV${nextLvl}_CODE,ORG_LEV${nextLvl}_NAME,
+        SUM(CASE WHEN A.SAS_DATE &gt;= #{beginTime} AND A.SAS_DATE &lt;= #{endTime} THEN QSRS ELSE 0 END)  QSRS,
+        SUM(CASE WHEN A.SAS_DATE &gt;= #{upBeginTime} AND A.SAS_DATE &lt;= #{upEndTime} THEN QSRS ELSE 0 END)  QSRS_LAST,
+        SUM(CASE WHEN A.SAS_DATE &gt;= #{beginTime} AND A.SAS_DATE &lt;= #{endTime} THEN CHQSRS ELSE 0 END)  CHQSRS,
+        SUM(CASE WHEN A.SAS_DATE &gt;= #{upBeginTime} AND A.SAS_DATE &lt;= #{upEndTime} THEN CHQSRS ELSE 0 END)  CHQSRS_LAST,
+        SUM(CASE WHEN A.SAS_DATE &gt;= #{beginTime} AND A.SAS_DATE&lt;= #{endTime} THEN QSAJS ELSE 0 END) QSAJS,
+        SUM(CASE WHEN A.SAS_DATE &gt;= #{upBeginTime} AND A.SAS_DATE &lt;= #{upEndTime} THEN QSAJS ELSE 0 END) QSAJS_LAST,
+        SUM(CASE WHEN A.SAS_DATE &gt;= #{beginTime} AND A.SAS_DATE&lt;= #{endTime} THEN CHQSAJS ELSE 0 END) CHQSAJS,
+        SUM(CASE WHEN A.SAS_DATE &gt;= #{upBeginTime} AND A.SAS_DATE &lt;= #{upEndTime} THEN CHQSAJS ELSE 0 END) CHQSAJS_LAST
+        FROM DM_TYYW_BQS_AJXX A
+        INNER JOIN DIM_ORGNAZITION_QG REG ON A.CBDW_BM = REG.ORG_LEV4_CODE
+        WHERE  ORG_LEV${lvl}_CODE= #{code}
+        GROUP BY ORG_LEV${nextLvl}_CODE,ORG_LEV${nextLvl}_NAME
+        ORDER BY 1
+        )A,
+        (
+        SELECT
+        SUM(CASE WHEN A.SAS_DATE &gt;= #{beginTime} AND A.SAS_DATE &lt;= #{endTime} THEN QSRS ELSE 0 END)  QSRS,
+        SUM(CASE WHEN A.SAS_DATE &gt;= #{upBeginTime} AND A.SAS_DATE &lt;= #{upEndTime} THEN QSRS ELSE 0 END)  QSRS_LAST,
+        SUM(CASE WHEN A.SAS_DATE &gt;= #{beginTime} AND A.SAS_DATE &lt;= #{endTime} THEN CHQSRS ELSE 0 END)  CHQSRS,
+        SUM(CASE WHEN A.SAS_DATE &gt;= #{upBeginTime} AND A.SAS_DATE &lt;= #{upEndTime} THEN CHQSRS ELSE 0 END)  CHQSRS_LAST,
+        SUM(CASE WHEN A.SAS_DATE&gt;= #{beginTime} AND A.SAS_DATE&lt;= #{endTime} THEN QSAJS ELSE 0 END) QSAJS,
+        SUM(CASE WHEN A.SAS_DATE &gt;= #{upBeginTime} AND A.SAS_DATE &lt;= #{upEndTime} THEN QSAJS ELSE 0 END) QSAJS_LAST,
+        SUM(CASE WHEN A.SAS_DATE&gt;= #{beginTime} AND A.SAS_DATE&lt;= #{endTime} THEN CHQSAJS ELSE 0 END) CHQSAJS,
+        SUM(CASE WHEN A.SAS_DATE &gt;= #{upBeginTime} AND A.SAS_DATE &lt;= #{upEndTime} THEN CHQSAJS ELSE 0 END) CHQSAJS_LAST
+        FROM DM_TYYW_BQS_AJXX A
+        INNER JOIN DIM_ORGNAZITION_QG REG ON A.CBDW_BM = REG.ORG_LEV4_CODE
+        WHERE  ORG_LEV${lvl}_CODE = #{code}
+        ORDER BY 1
+        )C
+        ,
+        (
+        SELECT ROUND(AVG(SUM(CHQSAJS)),0) CHQSAJPJS,ROUND(AVG(SUM(CHQSRS)),0) CHQSRPJS FROM  DM_TYYW_BQS_AJXX A
+        INNER JOIN DIM_ORGNAZITION_QG REG ON A.CBDW_BM = REG.ORG_LEV4_CODE
+        WHERE  ORG_LEV${lvl}_CODE=#{code}
+        AND A.SAS_DATE &gt;= #{beginTime} AND A.SAS_DATE &lt;= #{endTime}
+        GROUP BY ORG_LEV${nextLvl}_CODE
+        )B
+    </select>
+    <select id="queryChqsqs" parameterType="com.bmsoft.analysis.zlfx.model.ZlfxReq" resultType="java.util.Map">
+        SELECT
+        substr(A.SAS_DATE,1,4) NF,
+        substr(A.SAS_DATE,6,7) YF,
+        NVL(A.QSRS,0) QSRS,
+        NVL(A.CHQSRS,0) CHQSRS,
+        NVL(CASE WHEN A.QSRS=0 THEN NULL ELSE ROUND(A.CHQSRS/A.QSRS,4)*100 END,0)  AS CHQSRSZB
+        FROM (
+        SELECT
+        SUBSTR(SAS_DATE,1,7)SAS_DATE,
+        SUM(CASE WHEN A.SAS_DATE &gt;= #{beginTime} AND A.SAS_DATE &lt;= #{endTime} THEN QSRS ELSE 0 END)  QSRS,
+        SUM(CASE WHEN A.SAS_DATE &gt;= #{beginTime} AND A.SAS_DATE &lt;= #{endTime} THEN CHQSRS ELSE 0 END)  CHQSRS
+        FROM DM_TYYW_BQS_AJXX A
+        INNER JOIN DIM_ORGNAZITION_QG REG ON A.CBDW_BM = REG.ORG_LEV4_CODE
+        WHERE  ORG_LEV${lvl}_CODE= #{code}
+        AND A.SAS_DATE &gt;= #{beginTime} AND A.SAS_DATE &lt;= #{endTime}
+        GROUP BY SUBSTR(SAS_DATE,1,7)
+        )A
+        ORDER BY SAS_DATE
+    </select>
+    <select id="queryChqssfpm" parameterType="com.bmsoft.analysis.zlfx.model.ZlfxReq" resultType="java.util.Map">
+        SELECT
+        a.ORG_LEV${nextLvl}_CODE DWBM,
+        a.ORG_LEV${nextLvl}_NAME DWMC,
+        NVL(A.CHQSRS,0)CHQSRS,
+        NVL(CASE WHEN A.QSRS=0 THEN NULL ELSE ROUND(A.CHQSRS/A.QSRS,4)*100 END,0)  AS CHQSRSL,
+        NVL(CASE WHEN B.CHQSRPJS=0 THEN NULL ELSE ROUND((A.CHQSRS-B.CHQSRPJS)/B.CHQSRPJS,4)*100 END,0)  AS CHQSRSPJPLL,
+        NVL(CASE WHEN C.CHQSRS=0 THEN NULL ELSE ROUND(A.CHQSRS/C.CHQSRS,4)*100 END,0)  AS CHQSRSZB,
+        NVL(CASE WHEN A.CHQSRS_LAST=0 THEN NULL ELSE ROUND((A.CHQSRS-A.CHQSRS_LAST)/A.CHQSRS_LAST,4)*100 END,0)  AS CHQSRSTb
+        FROM
+        (
+        SELECT
+        ORG_LEV${nextLvl}_CODE,ORG_LEV${nextLvl}_NAME,
+        SUM(CASE WHEN A.SAS_DATE &gt;= #{beginTime} AND A.SAS_DATE &lt;= #{endTime} THEN QSRS ELSE 0 END)  QSRS,
+        SUM(CASE WHEN A.SAS_DATE &gt;= #{beginTime} AND A.SAS_DATE &lt;= #{endTime} THEN CHQSRS ELSE 0 END)  CHQSRS,
+        SUM(CASE WHEN A.SAS_DATE &gt;= #{upBeginTime} AND A.SAS_DATE &lt;= #{upEndTime} THEN CHQSRS ELSE 0 END)  CHQSRS_LAST
+        FROM DM_TYYW_BQS_AJXX A
+        INNER JOIN DIM_ORGNAZITION_QG REG ON A.CBDW_BM = REG.ORG_LEV4_CODE
+        WHERE  ORG_LEV${lvl}_CODE=#{code}
+        GROUP BY ORG_LEV${nextLvl}_CODE,ORG_LEV${nextLvl}_NAME
+        ORDER BY 1
+        )A,
+        (
+        SELECT  ROUND(AVG(COUNT(CHQSRS)),0) CHQSRPJS FROM  DM_TYYW_BQS_AJXX A
+        INNER JOIN DIM_ORGNAZITION_QG REG ON A.CBDW_BM = REG.ORG_LEV4_CODE
+        WHERE  ORG_LEV${lvl}_CODE=#{code}
+        GROUP BY ORG_LEV${nextLvl}_CODE
+        )B,
+        (
+        SELECT
+        SUM(CASE WHEN A.SAS_DATE &gt;= #{beginTime} AND A.SAS_DATE &lt;= #{endTime} THEN QSRS ELSE 0 END)  QSRS,
+        SUM(CASE WHEN A.SAS_DATE &gt;= #{beginTime} AND A.SAS_DATE &lt;= #{endTime} THEN CHQSRS ELSE 0 END)  CHQSRS,
+        SUM(CASE WHEN A.SAS_DATE &gt;= #{upBeginTime} AND A.SAS_DATE &lt;= #{upEndTime} THEN CHQSRS ELSE 0 END)  CHQSRS_LAST
+        FROM DM_TYYW_BQS_AJXX A
+        INNER JOIN DIM_ORGNAZITION_QG REG ON A.CBDW_BM = REG.ORG_LEV4_CODE
+        WHERE  ORG_LEV${lvl}_CODE=#{code}
+        ORDER BY 1
+        )C
+    </select>
+    <select id="queryChqsaypm" parameterType="com.bmsoft.analysis.zlfx.model.ZlfxReq" resultType="java.util.Map">
+        select a.mc3,
+        NVL(a.CHQSrs,0)CHQSrs,
+        NVL(case when b.CHQSrs=0 then null else round(a.CHQSrs/b.CHQSrs,4)*100 end,0) as CHQSZB,
+        NVL(case when B.QSRS=0 then null else round(a.CHQSrs/B.QSRS,4)*100 end,0) as CHQSL,
+        NVL(case when a.CHQSRS_LAST =0 then null else ROUND((a.CHQSRS-a.CHQSRS_LAST)/a.CHQSRS_LAST,4)*100 end,0) as CHQSRSTB
+        from (
+        select
+        mc3,
+        sum(case when a.SAS_DATE &gt;= #{beginTime} and a.SAS_DATE &lt;= #{endTime} then QSRS else 0 end)  QSRS,
+        sum(case when a.SAS_DATE &gt;= #{beginTime} and a.SAS_DATE &lt;= #{endTime} then CHQSRS else 0 end)  CHQSRS,
+        sum(case when a.SAS_DATE &gt;= #{upBeginTime} and a.SAS_DATE &lt;= #{upEndTime} then CHQSRS else 0 end)  CHQSRS_last
+        from dm_tyyw_BQS_ajxx a
+        inner join dim_orgnazition_qg reg on a.cbdw_bm = reg.org_lev4_code
+        inner join dim_ay c on a.aydm=c.dm3
+        where  org_LEV${lvl}_CODE=#{code}
+        group by mc3
+        ORDER BY CHQSRS desc)a,
+        (select
+        sum(case when a.SAS_DATE &gt;= #{beginTime}  and a.SAS_DATE &lt;= #{endTime} then QSRS else 0 end)  QSRS,
+        sum(case when a.SAS_DATE &gt;= #{beginTime}  and a.SAS_DATE &lt;= #{endTime} then CHQSRS else 0 end)  CHQSRS,
+        sum(case when a.SAS_DATE &gt;= #{upBeginTime} and a.SAS_DATE &lt;= #{upEndTime} then CHQSRS else 0 end)  CHQSRS_last
+        from dm_tyyw_BQS_ajxx a
+        inner join dim_orgnazition_qg reg on a.cbdw_bm = reg.org_lev4_code
+        where  org_LEV${lvl}_CODE=#{code}
+        ORDER BY CHQSRS desc)b
+    </select>
+
+    <select id="queryChqshxcl" parameterType="com.bmsoft.analysis.zlfx.model.ZlfxReq" resultType="java.util.Map">
+        SELECT
+        ORG_LEV${lvl}_CODE DWBM,
+        ORG_LEV${lvl}_name DWMC,
+        A.CHQSHCLRS,
+        A.CHQSHCLAJS,
+        NVL(CASE WHEN A.CHQSRS=0 THEN NULL ELSE ROUND(A.CHQSHCLRS/A.CHQSRS,4)*100 END,0)  AS CHQSHCLRSL,
+        NVL(CASE WHEN A.CHQSAJS=0 THEN NULL ELSE ROUND(A.CHQSHCLAJS/A.CHQSAJS,4)*100 END,0)  AS CHQSHCLAJSL,
+        NVL(CASE WHEN A.CHQSHCLRS_LAST =0 THEN NULL ELSE ROUND((A.CHQSHCLRS-A.CHQSHCLRS_LAST)/A.CHQSHCLRS_LAST,4)*100 END,0) AS CHQSHCLRSTB,
+        NVL(CASE WHEN A.CHQSHCLAJS =0 THEN NULL ELSE ROUND((A.CHQSHCLAJS-A.CHQSHCLAJS_LAST)/A.CHQSHCLAJS_LAST,4)*100 END,0) AS CHQSHCLAJSTB
+        FROM (
+        SELECT
+        ORG_LEV${lvl}_CODE,
+        ORG_LEV${lvl}_name,
+        SUM(CASE WHEN A.SAS_DATE &gt;= #{beginTime} AND A.SAS_DATE &lt;= #{endTime} THEN CHQSRS ELSE 0 END)  CHQSRS,
+        SUM(CASE WHEN A.SAS_DATE &gt;= #{upBeginTime} AND A.SAS_DATE &lt;= #{upEndTime} THEN CHQSRS ELSE 0 END)  CHQSRS_LAST,
+        SUM(CASE WHEN A.SAS_DATE &gt;=#{beginTime} AND A.SAS_DATE &lt;= #{endTime} THEN CHQSHCLRS ELSE 0 END)  CHQSHCLRS,
+        SUM(CASE WHEN A.SAS_DATE &gt;= #{upBeginTime} AND A.SAS_DATE &lt;= #{upEndTime} THEN CHQSHCLRS ELSE 0 END)  CHQSHCLRS_LAST,
+        SUM(CASE WHEN A.SAS_DATE &gt;= #{beginTime} AND A.SAS_DATE &lt;= #{endTime} THEN CHQSAJS ELSE 0 END) CHQSAJS,
+        SUM(CASE WHEN A.SAS_DATE &gt;= #{upBeginTime} AND A.SAS_DATE &lt;= #{upEndTime} THEN CHQSAJS ELSE 0 END) CHQSAJS_LAST,
+        SUM(CASE WHEN A.SAS_DATE &gt;= #{beginTime} AND A.SAS_DATE &lt;= #{endTime} THEN CHQSHCLAJS ELSE 0 END) CHQSHCLAJS,
+        SUM(CASE WHEN A.SAS_DATE &gt;= #{upBeginTime} AND A.SAS_DATE &lt;= #{upEndTime} THEN CHQSHCLAJS ELSE 0 END) CHQSHCLAJS_LAST
+        FROM DM_TYYW_BQS_AJXX A
+        INNER JOIN DIM_ORGNAZITION_QG REG ON A.CBDW_BM = REG.ORG_LEV4_CODE
+        WHERE  ORG_LEV${lvl}_CODE=#{code}
+        group by ORG_LEV${lvl}_CODE,ORG_LEV${lvl}_name
+        ORDER BY 1
+        )A
+    </select>
+    <select id="queryChqshxcl2" parameterType="com.bmsoft.analysis.zlfx.model.ZlfxReq" resultType="java.util.Map">
+        SELECT
+        ORG_LEV${lvl}_CODE DWBM,
+        ORG_LEV${lvl}_NAME DWMC,
+        CHQSHBQSRS,
+        NVL(CASE WHEN CHQSRS =0 THEN NULL ELSE ROUND(CHQSHBQSRS/CHQSRS,4)*100 END,0) AS CHQSHBQSRSL,
+        CHQSHJYZZBMCARS,
+        NVL(CASE WHEN CHQSRS =0 THEN NULL ELSE ROUND(CHQSHJYZZBMCARS/CHQSRS,4)*100 END,0) AS CHQSHJYZZBMCARSL,
+        CHQSHTYYSDWCHAJRS,
+        NVL(CASE WHEN CHQSHTYYSDWCHAJRS =0 THEN NULL ELSE ROUND(CHQSHTYYSDWCHAJRS/CHQSRS,4)*100 END,0) AS CHQSHTYYSDWCHAJRSL
+        FROM (
+        SELECT
+        ORG_LEV${lvl}_CODE,
+        ORG_LEV${lvl}_NAME,
+        SUM(CASE WHEN A.SAS_DATE &gt;= #{beginTime} AND A.SAS_DATE &lt;= #{endTime} THEN CHQSRS ELSE 0 END) CHQSRS,
+        SUM(CASE WHEN A.SAS_DATE &gt;= #{beginTime} AND A.SAS_DATE &lt;= #{endTime} THEN CHQSHBQSRS ELSE 0 END) CHQSHBQSRS,
+        SUM(CASE WHEN A.SAS_DATE &gt;= #{beginTime} AND A.SAS_DATE &lt;= #{endTime} THEN CHQSHJYZZBMCARS ELSE 0 END) CHQSHJYZZBMCARS,
+        SUM(CASE WHEN A.SAS_DATE &gt;= #{beginTime} AND A.SAS_DATE &lt;= #{endTime} THEN CHQSHTYYSDWCHAJRS ELSE 0 END) CHQSHTYYSDWCHAJRS
+        FROM DM_TYYW_BQS_AJXX A
+        INNER JOIN DIM_ORGNAZITION_QG REG ON A.CBDW_BM = REG.ORG_LEV4_CODE
+        WHERE  ORG_LEV${lvl}_CODE=#{code}
+        GROUP BY ORG_LEV${lvl}_CODE,ORG_LEV${lvl}_NAME
+        )
+    </select>
+    <select id="queryChqshclqs" parameterType="com.bmsoft.analysis.zlfx.model.ZlfxReq" resultType="java.util.Map">
+        SELECT
+        substr(A.SAS_DATE,1,4) NF,
+        substr(A.SAS_DATE,6,7) YF,
+        NVL(A.CHQSRS,0)CHQSRS,
+        NVL(A.CHQSHCLRS,0)CHQSHCLRS,
+        NVL(CASE WHEN A.CHQSRS=0 THEN NULL ELSE ROUND(A.CHQSHCLRS/A.CHQSRS,4)*100 END,0)  AS CHQSHCLRSL
+        FROM (
+        SELECT
+        SUBSTR(SAS_DATE,1,7)SAS_DATE,
+        SUM(CASE WHEN A.SAS_DATE &gt;= #{beginTime} AND A.SAS_DATE &lt;= #{endTime} THEN CHQSRS ELSE 0 END)  CHQSRS,
+        SUM(CASE WHEN A.SAS_DATE &gt;= #{beginTime} AND A.SAS_DATE &lt;= #{endTime} THEN CHQSHCLRS ELSE 0 END)  CHQSHCLRS
+        FROM DM_TYYW_BQS_AJXX A
+        INNER JOIN DIM_ORGNAZITION_QG REG ON A.CBDW_BM = REG.ORG_LEV4_CODE
+        WHERE  ORG_LEV${lvl}_CODE=#{code}
+        AND A.SAS_DATE &gt;= #{beginTime} AND A.SAS_DATE &lt;= #{endTime}
+        GROUP BY SUBSTR(SAS_DATE,1,7)
+        )A
+        ORDER BY SAS_DATE
+    </select>
+    <select id="queryChqsHclsfpm" parameterType="com.bmsoft.analysis.zlfx.model.ZlfxReq" resultType="java.util.Map">
+        SELECT
+        A.ORG_LEV${nextLvl}_CODE DWBM,
+        A.ORG_LEV${nextLvl}_NAME DWMC,
+        NVL(A.CHQSHCLRS,0)CHQSHCLRS,
+        NVL(CASE WHEN A.CHQSRS=0 THEN NULL ELSE ROUND(A.CHQSHCLRS/A.CHQSRS,4)*100 END,0)  AS CHQSHCLRSL,
+        NVL(CASE WHEN B.CHQSRPJS=0 THEN NULL ELSE ROUND(A.CHQSHCLRS/B.CHQSRPJS,4)*100 END,0)  AS CHQSHCLRSPJPLL,
+        NVL(CASE WHEN C.CHQSHCLRS=0 THEN NULL ELSE ROUND(A.CHQSHCLRS/C.CHQSHCLRS,4)*100 END,0)  AS CHQSHCLRSZB,
+        NVL(CASE WHEN A.CHQSHCLRS_LAST=0 THEN NULL ELSE ROUND((A.CHQSHCLRS-A.CHQSHCLRS_LAST)/A.CHQSHCLRS_LAST,4)*100 END,0)  AS CHQSHCLRSTB
+        FROM
+        (
+        SELECT
+        ORG_LEV${nextLvl}_CODE,ORG_LEV${nextLvl}_NAME,
+        SUM(CASE WHEN A.SAS_DATE &gt;= #{beginTime} AND A.SAS_DATE &lt;= #{endTime} THEN CHQSRS ELSE 0 END)  CHQSRS,
+        SUM(CASE WHEN A.SAS_DATE &gt;= #{beginTime} AND A.SAS_DATE &lt;= #{endTime} THEN CHQSHCLRS ELSE 0 END)  CHQSHCLRS,
+        SUM(CASE WHEN A.SAS_DATE &gt;= #{upBeginTime} AND A.SAS_DATE &lt;= #{upEndTime} THEN CHQSHCLRS ELSE 0 END)  CHQSHCLRS_LAST
+        FROM DM_TYYW_BQS_AJXX A
+        INNER JOIN DIM_ORGNAZITION_QG REG ON A.CBDW_BM = REG.ORG_LEV4_CODE
+        WHERE  ORG_LEV${lvl}_CODE=#{code}
+        GROUP BY ORG_LEV${nextLvl}_CODE,ORG_LEV${nextLvl}_NAME
+        ORDER BY 1
+        )A,
+        (
+        SELECT  ROUND(AVG(SUM(CHQSHCLRS)),0) CHQSRPJS FROM  DM_TYYW_BQS_AJXX A
+        INNER JOIN DIM_ORGNAZITION_QG REG ON A.CBDW_BM = REG.ORG_LEV4_CODE
+        WHERE  ORG_LEV${lvl}_CODE=#{code}
+        GROUP BY ORG_LEV${nextLvl}_CODE
+        )B,
+        (
+        SELECT
+        SUM(CASE WHEN A.SAS_DATE &gt;= #{beginTime} AND A.SAS_DATE &lt;= #{endTime} THEN CHQSRS ELSE 0 END)  CHQSRS,
+        SUM(CASE WHEN A.SAS_DATE &gt;= #{beginTime} AND A.SAS_DATE &lt;= #{endTime} THEN CHQSHCLRS ELSE 0 END)  CHQSHCLRS,
+        SUM(CASE WHEN A.SAS_DATE &gt;= #{upBeginTime} AND A.SAS_DATE &lt;= #{upEndTime} THEN CHQSHCLRS ELSE 0 END)  CHQSHCLRS_LAST
+        FROM DM_TYYW_BQS_AJXX A
+        INNER JOIN DIM_ORGNAZITION_QG REG ON A.CBDW_BM = REG.ORG_LEV4_CODE
+        WHERE  ORG_LEV${lvl}_CODE=#{code}
+        ORDER BY 1
+        )C
+    </select>
+    <select id="queryChqsHclaypm" parameterType="com.bmsoft.analysis.zlfx.model.ZlfxReq" resultType="java.util.Map">
+        SELECT A.MC3,
+        NVL(A.CHQSHCLRS,0)CHQSHCLRS,
+        NVL(CASE WHEN B.CHQSHCLRS=0 THEN NULL ELSE ROUND(A.CHQSHCLRS/B.CHQSHCLRS,4)*100 END,0) AS CHQSZB,
+        NVL(CASE WHEN B.CHQSRS=0 THEN NULL ELSE ROUND(A.CHQSHCLRS/B.CHQSRS,4)*100 END,0) AS CHQSL,
+        NVL(CASE WHEN A.CHQSHCLRS_LAST =0 THEN NULL ELSE ROUND((A.CHQSHCLRS-A.CHQSHCLRS_LAST)/A.CHQSHCLRS_LAST,4)*100 END,0) AS CHQSHCLRSTB
+        FROM (
+        SELECT
+        MC3,
+        SUM(CASE WHEN A.SAS_DATE &gt;= #{beginTime} AND A.SAS_DATE &lt;= #{endTime} THEN CHQSRS ELSE 0 END)  CHQSRS,
+        SUM(CASE WHEN A.SAS_DATE &gt;= #{beginTime} AND A.SAS_DATE &lt;= #{endTime} THEN CHQSHCLRS ELSE 0 END)  CHQSHCLRS,
+        SUM(CASE WHEN A.SAS_DATE &gt;= #{upBeginTime} AND A.SAS_DATE &lt;= #{upEndTime} THEN CHQSHCLRS ELSE 0 END)  CHQSHCLRS_LAST
+        FROM DM_TYYW_BQS_AJXX A
+        INNER JOIN DIM_ORGNAZITION_QG REG ON A.CBDW_BM = REG.ORG_LEV4_CODE
+        INNER JOIN DIM_AY C ON A.AYDM=C.DM3
+        WHERE  ORG_LEV${lvl}_CODE=#{code}
+        GROUP BY MC3
+        ORDER BY CHQSHCLRS DESC)A,
+        (SELECT
+        SUM(CASE WHEN A.SAS_DATE &gt;= #{beginTime} AND A.SAS_DATE &lt;= #{endTime} THEN CHQSRS ELSE 0 END)  CHQSRS,
+        SUM(CASE WHEN A.SAS_DATE &gt;= #{beginTime} AND A.SAS_DATE &lt;= #{endTime} THEN CHQSHCLRS ELSE 0 END)  CHQSHCLRS,
+        SUM(CASE WHEN A.SAS_DATE &gt;= #{upBeginTime} AND A.SAS_DATE &lt;= #{upEndTime} THEN CHQSHCLRS ELSE 0 END)  CHQSHCLRS_LAST
+        FROM DM_TYYW_BQS_AJXX A
+        INNER JOIN DIM_ORGNAZITION_QG REG ON A.CBDW_BM = REG.ORG_LEV4_CODE
+        WHERE  ORG_LEV${lvl}_CODE=#{code}
+        ORDER BY CHQSHCLRS DESC)B
+    </select>
+    <select id="queryChqsajlist" parameterType="com.bmsoft.analysis.zlfx.model.ZlfxReq" resultType="java.util.LinkedHashMap">
+        SELECT ROWNUM XH,a.* from(
+        SELECT DISTINCT A.BMSAH,A.AJMC,B.YSAY_AYMC,B.SJRQ,B.SJQK_MC,A.CBDW_MC,A.CBBM_MC,A.CBR
+        FROM SAS_TYYW_BQS_AJXX A
+        LEFT JOIN BASE_TYYW_GG_AJXX B ON A.BMSAH=B.BMSAH
+        LEFT JOIN BASE_TYYW_BQS_XYRQK E ON A.BMSAH=E.BMSAH AND A.XYRBH=E.XYRBH
+        INNER JOIN DIM_ORGNAZITION_QG F ON A.CBDW_BM=F.ORG_LEV4_CODE
+        WHERE  ORG_LEV${lvl}_CODE=#{code}
+        AND (A.SAS_DATE &gt;= #{beginTime} AND A.SAS_DATE &lt;= #{endTime})
+        AND E.CHQSRQ IS NOT NULL
+        AND  KPI_TYPE='撤回起诉')a
+    </select>
+
+    <select id="queryChqsajhcllist" parameterType="com.bmsoft.analysis.zlfx.model.ZlfxReq" resultType="java.util.LinkedHashMap">
+        SELECT ROWNUM XH,a.* from(
+        SELECT DISTINCT A.BMSAH,A.AJLB_MC,A.CHQSHCLRQ,A.AJMC,A.CHQSHCLJG_MC,A.CBDW_MC,A.CBBM_MC,A.CBR
+        FROM SAS_TYYW_BQS_AJXX A
+        INNER JOIN DIM_ORGNAZITION_QG F ON A.CBDW_BM=F.ORG_LEV4_CODE
+        WHERE   ORG_LEV${lvl}_CODE=#{code}
+        AND (A.SAS_DATE &gt;= #{beginTime} AND A.SAS_DATE &lt;= #{endTime})
+        AND A.CHQSHCLRQ IS NOT NULL
+        AND  KPI_TYPE='撤回起诉')a
+    </select>
+    <select id="queryChqsrylist" parameterType="com.bmsoft.analysis.zlfx.model.ZlfxReq" resultType="java.util.LinkedHashMap">
+        SELECT ROWNUM XH,a.* from(
+        SELECT A.BMSAH,A.XYRBH,E.XM,E.ZJHM,E.XB_MC,D.YSAY_AYMC,A.AJMC,B.SJRQ,B.SJCLJG_MC,A.CBDW_MC,A.CBBM_MC,A.CBR
+        FROM SAS_TYYW_BQS_AJXX A
+        LEFT JOIN BASE_TYYW_BB_AJXX B ON A.BMSAH=B.BMSAH
+        LEFT JOIN BASE_TYYW_GG_AJXX D ON A.BMSAH=D.BMSAH
+        LEFT JOIN BASE_TYYW_GG_XYRXX E ON A.BMSAH=E.BMSAH AND A.XYRBH=E.XYRBH
+        INNER JOIN DIM_ORGNAZITION_QG C ON A.CBDW_BM=C.ORG_LEV4_CODE
+        WHERE A.AJLB_BM IN ('0301','0314','1722')
+        AND ORG_LEV${lvl}_CODE=#{code}
+        AND (A.SAS_DATE &gt;= #{beginTime} AND A.SAS_DATE &lt;= #{endTime})
+        AND A.CHQSRQ IS NOT NULL
+        AND KPI_TYPE='撤回起诉')a
+    </select>
+    <select id="queryChqshclrylist" parameterType="com.bmsoft.analysis.zlfx.model.ZlfxReq" resultType="java.util.LinkedHashMap">
+        SELECT ROWNUM XH,a.* from(
+        SELECT A.BMSAH,A.AJLB_MC,A.CHQSHCLRQ,E.XM,A.CHQSHCLJG_MC,A.CBDW_MC,A.CBBM_MC,A.CBR
+        FROM SAS_TYYW_BQS_AJXX A
+        LEFT JOIN BASE_TYYW_GG_XYRXX E ON A.BMSAH=E.BMSAH AND A.XYRBH=E.XYRBH
+        INNER JOIN DIM_ORGNAZITION_QG C ON A.CBDW_BM=C.ORG_LEV4_CODE
+        WHERE A.AJLB_BM IN ('0301','0314','1722')
+        AND ORG_LEV${lvl}_CODE=#{code}
+        AND (A.SAS_DATE &gt;= #{beginTime} AND A.SAS_DATE &lt;= #{endTime})
+        AND A.CHQSHCLRQ IS NOT NULL
+        AND KPI_TYPE='撤回起诉')a
+    </select>
+    <select id="queryChqsqsrylist" parameterType="com.bmsoft.analysis.zlfx.model.ZlfxReq" resultType="java.util.LinkedHashMap">
+        SELECT ROWNUM XH,a.* from
+        (SELECT
+        A.BMSAH,
+        A.XYRBH,
+        E.XM,
+        E.ZJHM,
+        E.XB_MC,
+        nvl(B.SDAY_AYMC,'_')SDAY_AYMC,
+        A.AJMC,
+        B.SJRQ,
+        B.SJCLJG_MC,
+        A.CBDW_MC,
+        A.CBBM_MC,
+        A.CBR
+        FROM SAS_TYYW_BQS_AJXX A
+        LEFT JOIN BASE_TYYW_BB_AJXX B ON A.BMSAH=B.BMSAH
+        INNER JOIN DIM_ORGNAZITION_QG C ON A.CBDW_BM=C.ORG_LEV4_CODE
+        LEFT JOIN BASE_TYYW_GG_XYRXX E ON A.BMSAH=E.BMSAH AND A.XYRBH=E.XYRBH
+        WHERE A.AJLB_BM IN ('0301','0303','0314','0304','0311','0306','0307','1722','1733','1734')
+        AND ORG_LEV${lvl}_CODE=#{code}
+        AND (A.SAS_DATE &gt;= #{beginTime} AND A.SAS_DATE &lt;= #{endTime})
+        AND KPI_TYPE='起诉')a
+    </select>
+</mapper>

@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bmsoft.analysis.zlfxjcjy.mapper.CriminalProDao">
+  <!--
+
+  < &lt;
+  > &gt;
+  -->
+  <select id="selJcjyOverView"
+    resultType="com.bmsoft.analysis.zlfxjcjy.jcjyadopt.dto.responseDto.JcjyOverViewDto"
+    parameterType="com.bmsoft.analysis.zlfxjcjy.jcjyadopt.entity.JCJYSelBean">
+    select
+    sum(case when jcjyrq &gt;=#{curStart} and jcjyrq &lt;=#{curEnd} then 1 else 0 end) tichushu,
+    sum(case when jcjyrq &gt;=#{lastStart} and jcjyrq &lt;=#{lastEnd} then 1 else 0 end) tichushuTQ,
+    sum(case when jcjyrq &gt;=#{curStart} and jcjyrq &lt;=#{curEnd} and cnrq is not null then 1 else 0 end) cainashu,
+    sum(case when jcjyrq &gt;=#{lastStart} and jcjyrq &lt;=#{lastEnd} and cnrq is not null then 1 else 0 end) cainashuTQ
+    from DM_TYYW_JCJY_XS
+    where ajlb_bm=#{ajlb_bm}
+    <choose>
+      <when test="level == 99">
+      </when>
+      <when test="level == 3">
+        and cbdw_bm = #{likeCode}
+      </when>
+      <otherwise>
+        and cbdw_bm like '${likeCode}'
+      </otherwise>
+    </choose>
+
+  </select>
+
+
+  <select id="mapDetails" resultType="com.bmsoft.analysis.zlfxjcjy.jcjyadopt.dto.responseDto.JcjyMapDetails"
+    parameterType="com.bmsoft.analysis.zlfxjcjy.jcjyadopt.entity.JCJYSelBean">
+    <!-- 全国 -->
+    <if test="level == 99">
+      select
+      lev1code code,
+      lev1name name,
+      sum(case when jcjyrq &gt;=#{curStart} and jcjyrq &lt;=#{curEnd} then 1 else 0 end) tichushu,
+      sum(case when jcjyrq &gt;=#{curStart} and jcjyrq &lt;=#{curEnd} and cnrq is not null then 1 else 0 end) cainashu
+      from DM_TYYW_JCJY_XS
+      where ajlb_bm=#{ajlb_bm}
+       group by lev1code,lev1name
+    </if>
+    <!-- 省级 -->
+    <if test="level == 1">
+      select
+      lev2code code,
+      lev2name name,
+      sum(case when jcjyrq &gt;=#{curStart} and jcjyrq &lt;=#{curEnd} then 1 else 0 end) tichushu,
+      sum(case when jcjyrq &gt;=#{curStart} and jcjyrq &lt;=#{curEnd} and cnrq is not null then 1 else 0 end) cainashu
+      from DM_TYYW_JCJY_XS
+      where ajlb_bm=#{ajlb_bm}
+       and lev1code=#{cityCode}
+      group by lev2code ,lev2name
+    </if>
+    <!-- 市级 -->
+    <if test="level == 2">
+      select
+      cbdw_bm code,
+      cbdw_mc name,
+      sum(case when jcjyrq &gt;=#{curStart} and jcjyrq &lt;=#{curEnd} then 1 else 0 end) tichushu,
+      sum(case when jcjyrq &gt;=#{curStart} and jcjyrq &lt;=#{curEnd} and cnrq is not null then 1 else 0 end) cainashu
+      from DM_TYYW_JCJY_XS
+       where ajlb_bm=#{ajlb_bm}
+       and lev2code=#{cityCode}
+      group by cbdw_bm,cbdw_mc
+    </if>
+    <!-- 地区 -->
+    <if test="level == 3">
+      select cbdw_bm code,cbdw_mc name,
+      sum(case when jcjyrq &gt;=#{curStart} and jcjyrq &lt;=#{curEnd} then 1 else 0 end) tichushu,
+      sum(case when jcjyrq &gt;=#{curStart} and jcjyrq &lt;=#{curEnd} and cnrq is not null then 1 else 0 end) cainashu
+      from DM_TYYW_JCJY_XS
+       where ajlb_bm=#{ajlb_bm}
+       and cbdw_bm=#{cityCode}
+      group by cbdw_bm,cbdw_mc
+    </if>
+  </select>
+  <select id="histogramDetails" resultType="com.bmsoft.analysis.zlfxjcjy.jcjyadopt.entity.JCJYHistogrBean"
+    parameterType="com.bmsoft.analysis.zlfxjcjy.jcjyadopt.entity.JCJYSelBean">
+    select yearOfMonth, count(jcjyrq) tichushu, count(cnrq) cainashu
+    from (
+      select to_char(t.jcjyrq, 'yyyy-mm') yearOfMonth, t.jcjyrq, t.cnrq
+      from DM_TYYW_JCJY_XS t
+      where t.jcjyrq &gt;=#{curFristDayOfMonth}
+      and t.jcjyrq &lt;=#{curLastDayOfMonth}
+      and ajlb_bm=#{ajlb_bm}
+    <if test="level == 99">
+    </if>
+    <if test="level == 1">
+      and t.lev1code = #{cityCode}
+    </if>
+    <if test="level == 2">
+      and t.lev2code = #{cityCode}
+    </if>
+    <if test="level == 3">
+      and t.cbdw_bm = #{cityCode}
+    </if>
+      )
+    group by yearOfMonth
+  </select>
+  <select id="cityRank" resultType="com.bmsoft.analysis.zlfxjcjy.jcjyadopt.entity.JCJYRankBean"
+    parameterType="com.bmsoft.analysis.zlfxjcjy.jcjyadopt.entity.JCJYSelBean">
+    <!-- 全国 -->
+    <if test="level == 99">
+      select
+      lev1code code,
+      lev1name name,
+      sum(case when jcjyrq &gt;=#{curStart} and jcjyrq &lt;=#{curEnd} then 1 else 0 end) tichushu,
+      sum(case when jcjyrq &gt;=#{lastStart} and jcjyrq &lt;=#{lastEnd} then 1 else 0 end) tichuTQ,
+      sum(case when jcjyrq &gt;=#{curStart} and jcjyrq &lt;=#{curEnd} and cnrq is not null then 1 else 0 end) cainashu
+      from DM_TYYW_JCJY_XS
+      where ajlb_bm=#{ajlb_bm}
+      group by lev1code,lev1name
+      order by tichushu desc
+    </if>
+    <!-- 省级 -->
+    <if test="level == 1">
+      select
+      lev2code code,
+      lev2name name,
+      sum(case when jcjyrq &gt;=#{curStart} and jcjyrq &lt;=#{curEnd} then 1 else 0 end) tichushu,
+      sum(case when jcjyrq &gt;=#{lastStart} and jcjyrq &lt;=#{lastEnd} then 1 else 0 end) tichuTQ,
+      sum(case when jcjyrq &gt;=#{curStart} and jcjyrq &lt;=#{curEnd} and cnrq is not null then 1 else 0 end) cainashu
+      from DM_TYYW_JCJY_XS
+      where ajlb_bm=#{ajlb_bm}
+      and lev1code=#{cityCode}
+      group by lev2code ,lev2name
+      order by tichushu desc
+    </if>
+    <!-- 市级 -->
+    <if test="level == 2">
+      select
+      cbdw_bm code,
+      cbdw_mc name,
+      sum(case when jcjyrq &gt;=#{curStart} and jcjyrq &lt;=#{curEnd} then 1 else 0 end) tichushu,
+      sum(case when jcjyrq &gt;=#{lastStart} and jcjyrq &lt;=#{lastEnd} then 1 else 0 end) tichuTQ,
+      sum(case when jcjyrq &gt;=#{curStart} and jcjyrq &lt;=#{curEnd} and cnrq is not null then 1 else 0 end) cainashu
+      from DM_TYYW_JCJY_XS
+      where ajlb_bm=#{ajlb_bm}
+      and lev2code=#{cityCode}
+      group by cbdw_bm,cbdw_mc
+      order by tichushu desc
+    </if>
+    <!-- 地区 -->
+    <if test="level == 3">
+      select cbdw_bm code,cbdw_mc name,
+      sum(case when jcjyrq &gt;=#{curStart} and jcjyrq &lt;=#{curEnd} then 1 else 0 end) tichushu,
+      sum(case when jcjyrq &gt;=#{lastStart} and jcjyrq &lt;=#{lastEnd} then 1 else 0 end) tichuTQ,
+      sum(case when jcjyrq &gt;=#{curStart} and jcjyrq &lt;=#{curEnd} and cnrq is not null then 1 else 0 end) cainashu
+      from DM_TYYW_JCJY_XS
+      where ajlb_bm=#{ajlb_bm}
+      and cbdw_bm=#{cityCode}
+      group by cbdw_bm,cbdw_mc
+      order by tichushu desc
+    </if>
+  </select>
+
+  <select id="causeRank" resultType="com.bmsoft.analysis.zlfxjcjy.jcjyadopt.entity.JCJYRankBean"
+    parameterType="com.bmsoft.analysis.zlfxjcjy.jcjyadopt.entity.JCJYSelBean">
+    <!-- 全国 -->
+    <if test="level == 99">
+      select
+      ysay_aydm code,
+      ysay_aymc name,
+      sum(case when jcjyrq &gt;=#{curStart} and jcjyrq &lt;=#{curEnd} then 1 else 0 end) tichushu,
+      sum(case when jcjyrq &gt;=#{lastStart} and jcjyrq &lt;=#{lastEnd} then 1 else 0 end) tichuTQ,
+      sum(case when jcjyrq &gt;=#{curStart} and jcjyrq &lt;=#{curEnd} and cnrq is not null then 1 else 0 end) cainashu
+      from DM_TYYW_JCJY_XS
+      where ajlb_bm=#{ajlb_bm}
+      group by lev1code,lev1name
+      order by tichushu desc
+    </if>
+    <!-- 省级 -->
+    <if test="level == 1">
+      select
+      ysay_aydm code,
+      ysay_aymc name,
+      sum(case when jcjyrq &gt;=#{curStart} and jcjyrq &lt;=#{curEnd} then 1 else 0 end) tichushu,
+      sum(case when jcjyrq &gt;=#{lastStart} and jcjyrq &lt;=#{lastEnd} then 1 else 0 end) tichuTQ,
+      sum(case when jcjyrq &gt;=#{curStart} and jcjyrq &lt;=#{curEnd} and cnrq is not null then 1 else 0 end) cainashu
+      from DM_TYYW_JCJY_XS
+      where ajlb_bm=#{ajlb_bm}
+      and lev1code=#{cityCode}
+      group by ysay_aydm,ysay_aymc
+      order by tichushu desc
+    </if>
+    <!-- 市级 -->
+    <if test="level == 2">
+      select
+      ysay_aydm code,
+      ysay_aymc name,
+      sum(case when jcjyrq &gt;=#{curStart} and jcjyrq &lt;=#{curEnd} then 1 else 0 end) tichushu,
+      sum(case when jcjyrq &gt;=#{lastStart} and jcjyrq &lt;=#{lastEnd} then 1 else 0 end) tichuTQ,
+      sum(case when jcjyrq &gt;=#{curStart} and jcjyrq &lt;=#{curEnd} and cnrq is not null then 1 else 0 end) cainashu
+      from DM_TYYW_JCJY_XS
+      where ajlb_bm=#{ajlb_bm}
+      and lev2code=#{cityCode}
+      group by ysay_aydm,ysay_aymc
+      order by tichushu desc
+    </if>
+    <!-- 地区 -->
+    <if test="level == 3">
+      select ysay_aydm code,
+      ysay_aymc name,
+      sum(case when jcjyrq &gt;=#{curStart} and jcjyrq &lt;=#{curEnd} then 1 else 0 end) tichushu,
+      sum(case when jcjyrq &gt;=#{lastStart} and jcjyrq &lt;=#{lastEnd} then 1 else 0 end) tichuTQ,
+      sum(case when jcjyrq &gt;=#{curStart} and jcjyrq &lt;=#{curEnd} and cnrq is not null then 1 else 0 end) cainashu
+      from DM_TYYW_JCJY_XS
+      where ajlb_bm=#{ajlb_bm}
+      and cbdw_bm=#{cityCode}
+      group by ysay_aydm,ysay_aymc
+      order by tichushu desc
+    </if>
+  </select>
+
+
+  <select id="selCount" resultType="com.bmsoft.analysis.zlfxjcjy.jcjyadopt.entity.JCJYBaseBean"
+    parameterType="com.bmsoft.analysis.zlfxjcjy.jcjyadopt.entity.JCJYSelBean">
+    select count(jcjyrq) tichushu, count(cnrq) cainashu from DM_TYYW_JCJY_XS
+    where  ajlb_bm=#{ajlb_bm}
+    and jcjyrq &gt;=#{curStart} and jcjyrq &lt;=#{curEnd}
+    <if test="level == 99">
+    </if>
+    <if test="level == 1">
+      and lev1code = #{cityCode}
+    </if>
+    <if test="level == 2">
+      and lev2code = #{cityCode}
+    </if>
+    <if test="level == 3">
+      and cbdw_bm = #{cityCode}
+    </if>
+  </select>
+
+  <select id="pie" resultType="com.bmsoft.analysis.zlfxjcjy.jcjyadopt.entity.JCJYRankBean"
+    parameterType="com.bmsoft.analysis.zlfxjcjy.jcjyadopt.entity.JCJYSelBean">
+    select jcjyxz_dm code,jcjyxz_mc name,count(jcjyrq) tichushu,count(cnrq) cainashu
+      from DM_TYYW_JCJY_XS
+      where  ajlb_bm=#{ajlb_bm}
+      and jcjyrq &gt;=#{curStart} and jcjyrq &lt;=#{curEnd}
+      <if test="level == 99">
+      </if>
+      <if test="level == 1">
+        and lev1code = #{cityCode}
+      </if>
+      <if test="level == 2">
+        and lev2code = #{cityCode}
+      </if>
+      <if test="level == 3">
+        and cbdw_bm = #{cityCode}
+      </if>
+      group by jcjyxz_dm,jcjyxz_mc
+  </select>
+</mapper>

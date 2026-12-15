@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bmsoft.analysis.zlfx.mapper.ZlfxBbqkMapper">
+
+	<select id="test" parameterType="java.util.LinkedHashMap" resultType="java.util.LinkedHashMap">
+		SELECT LCBZWJ,LCQDSJ,LCMBSM FROM YX_LC_SL
+	</select>
+</mapper>
+
+
+
+
+

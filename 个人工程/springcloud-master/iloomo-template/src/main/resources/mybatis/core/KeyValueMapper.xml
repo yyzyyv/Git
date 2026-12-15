@@ -1,0 +1,595 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="keyValueMapper">
+
+    <!--表名 -->
+    <sql id="tableName">
+        key_value
+    </sql>
+
+    <!-- 字段 -->
+    <sql id="Field">
+            id,
+            name,
+            type,
+            value,
+            add_time,
+            update_time,
+            is_delete,
+            resources_id
+    </sql>
+
+    <!-- 字段值 -->
+    <sql id="FieldValue">
+                #{id}
+
+            ,
+                #{name}
+
+            ,
+                #{type}
+
+            ,
+                #{value}
+
+            ,
+                now()
+
+            ,
+                #{update_time}
+
+            ,
+                0
+
+            ,
+                #{resources_id}
+
+            
+    </sql>
+
+    <!-- 新增-->
+    <insert id="save" parameterType="pd" keyProperty="id" useGeneratedKeys="true">
+        insert into
+        <include refid="tableName"></include>
+        (
+        <include refid="Field"></include>
+        ) values (
+        <include refid="FieldValue"></include>
+        )
+    </insert>
+
+    <!-- 删除-->
+    <delete id="deleteById" parameterType="pd">
+        delete from
+        <include refid="tableName"></include>
+        where
+        id in ( #{id} )
+    </delete>
+
+    <!-- 修改 -->
+    <update id="updateById" parameterType="pd">
+        update
+        <include refid="tableName"></include>
+        set
+        id = #{id}
+        <if test=" id != null ">,id = #{id}</if>
+
+        <if test=" name != null and name != ''">,name = #{name}</if>
+
+        <if test=" type != null ">,type = #{type}</if>
+
+        <if test=" value != null and value != ''">,value = #{value}</if>
+
+        <if test=" add_time != null and add_time != ''">,add_time = #{add_time}</if>
+
+        <if test=" update_time != null and update_time != ''">,update_time = #{update_time}</if>
+
+        <if test=" is_delete != null and is_delete != ''">,is_delete = #{is_delete}</if>
+
+        <if test=" resources_id != null ">,resources_id = #{resources_id}</if>
+
+        ,update_time = now()
+        where
+        id = #{id}
+    </update>
+
+    <!-- 通过ID获取数据 -->
+    <select id="findById" parameterType="pd" resultType="java.util.Map">
+        select
+        *
+        from
+        <include refid="tableName"></include>
+        where
+        id = #{id}
+    </select>
+
+    <!-- 列表(分页) -->
+    <select id="list" parameterType="pd" resultType="java.util.Map">
+        select
+        t.*
+        from
+        <include refid="tableName"></include>
+        t
+        where 1 =1
+        <if test=" id != null and id != ''">and
+            <choose>
+                <when  test=" id.toString().indexOf(',') !=-1">
+                    t.id  in
+                    <foreach collection="id.split(',')" item="item" index="index" open="(" separator="," close=")">
+                        #{item}
+                    </foreach>
+                </when>
+                <when  test=" id.toString().indexOf('!') !=-1">
+                    <foreach collection="id.split('!')" item="item" index="index" open="" separator="" close="">
+                        <if test=" item != null and item != ''"> t.id <![CDATA[<>]]> #{item} </if>
+                    </foreach>
+                </when>
+                <otherwise>
+                    t.id = #{id}
+                </otherwise>
+            </choose>
+        </if>
+
+
+        <if test=" name != null and name != ''">and t.name
+            = #{name}</if>
+
+        <if test=" type != null and type != ''">and
+            <choose>
+                <when  test=" type.toString().indexOf(',') !=-1">
+                    t.type  in
+                    <foreach collection="type.split(',')" item="item" index="index" open="(" separator="," close=")">
+                        #{item}
+                    </foreach>
+                </when>
+                <when  test=" type.toString().indexOf('!') !=-1">
+                    <foreach collection="type.split('!')" item="item" index="index" open="" separator="" close="">
+                        <if test=" item != null and item != ''"> t.type <![CDATA[<>]]> #{item} </if>
+                    </foreach>
+                </when>
+                <otherwise>
+                    t.type = #{type}
+                </otherwise>
+            </choose>
+        </if>
+
+
+        <if test=" value != null and value != ''">and t.value
+            = #{value}</if>
+
+        <if test=" add_time != null and add_time != ''">and
+            <choose>
+                <when  test=" add_time.toString().indexOf(',') !=-1">
+                    <foreach collection="add_time.split(',')" item="item" index="index" open="" separator="" close="">
+                        <if test="index == 0 ">
+                            t.add_time <![CDATA[>=]]> #{item} and
+                        </if>
+                        <if test="index == 1 ">
+                            t.add_time <![CDATA[<=]]> #{item}
+                        </if>
+                    </foreach>
+                </when>
+
+                <otherwise>
+                    t.add_time = #{add_time}
+                </otherwise>
+            </choose>
+        </if>
+
+        <if test=" update_time != null and update_time != ''">and
+            <choose>
+                <when  test=" update_time.toString().indexOf(',') !=-1">
+                    <foreach collection="update_time.split(',')" item="item" index="index" open="" separator="" close="">
+                        <if test="index == 0 ">
+                            t.update_time <![CDATA[>=]]> #{item} and
+                        </if>
+                        <if test="index == 1 ">
+                            t.update_time <![CDATA[<=]]> #{item}
+                        </if>
+                    </foreach>
+                </when>
+
+                <otherwise>
+                    t.update_time = #{update_time}
+                </otherwise>
+            </choose>
+        </if>
+
+        <if test=" is_delete != null and is_delete != ''">and t.is_delete
+            = #{is_delete}</if>
+
+        <if test=" resources_id != null and resources_id != ''">and
+            <choose>
+                <when  test=" resources_id.toString().indexOf(',') !=-1">
+                    t.resources_id  in
+                    <foreach collection="resources_id.split(',')" item="item" index="index" open="(" separator="," close=")">
+                        #{item}
+                    </foreach>
+                </when>
+                <when  test=" resources_id.toString().indexOf('!') !=-1">
+                    <foreach collection="resources_id.split('!')" item="item" index="index" open="" separator="" close="">
+                        <if test=" item != null and item != ''"> t.resources_id <![CDATA[<>]]> #{item} </if>
+                    </foreach>
+                </when>
+                <otherwise>
+                    t.resources_id = #{resources_id}
+                </otherwise>
+            </choose>
+        </if>
+
+
+        <choose>
+            <when test="orderField !=null and orderField !='' ">
+                order by t.${orderField}  ${orderType}
+            </when>
+            <otherwise>
+                order by t.add_time DESC
+            </otherwise>
+        </choose>
+        limit #{offset}, #{pageSize}
+    </select>
+
+    <!-- 列表(分页) -->
+    <select id="listCount" parameterType="pd" resultType="java.lang.Integer">
+        select
+        count(*) as totalCount
+        from
+        <include refid="tableName"></include>
+        t
+        where 1 =1
+        <if test=" id != null and id != ''">and
+            <choose>
+                <when  test=" id.toString().indexOf(',') !=-1">
+                    t.id  in
+                    <foreach collection="id.split(',')" item="item" index="index" open="(" separator="," close=")">
+                        #{item}
+                    </foreach>
+                </when>
+                <when  test=" id.toString().indexOf('!') !=-1">
+                    <foreach collection="id.split('!')" item="item" index="index" open="" separator="" close="">
+                        <if test=" item != null and item != ''"> t.id <![CDATA[<>]]> #{item} </if>
+                    </foreach>
+                </when>
+                <otherwise>
+                    t.id = #{id}
+                </otherwise>
+            </choose>
+        </if>
+
+
+        <if test=" name != null and name != ''">and t.name
+            = #{name}</if>
+
+        <if test=" type != null and type != ''">and
+            <choose>
+                <when  test=" type.toString().indexOf(',') !=-1">
+                    t.type  in
+                    <foreach collection="type.split(',')" item="item" index="index" open="(" separator="," close=")">
+                        #{item}
+                    </foreach>
+                </when>
+                <when  test=" type.toString().indexOf('!') !=-1">
+                    <foreach collection="type.split('!')" item="item" index="index" open="" separator="" close="">
+                        <if test=" item != null and item != ''"> t.type <![CDATA[<>]]> #{item} </if>
+                    </foreach>
+                </when>
+                <otherwise>
+                    t.type = #{type}
+                </otherwise>
+            </choose>
+        </if>
+
+
+        <if test=" value != null and value != ''">and t.value
+            = #{value}</if>
+
+        <if test=" add_time != null and add_time != ''">and
+            <choose>
+                <when  test=" add_time.toString().indexOf(',') !=-1">
+                    <foreach collection="add_time.split(',')" item="item" index="index" open="" separator="" close="">
+                        <if test="index == 0 ">
+                            t.add_time <![CDATA[>=]]> #{item} and
+                        </if>
+                        <if test="index == 1 ">
+                            t.add_time <![CDATA[<=]]> #{item}
+                        </if>
+                    </foreach>
+                </when>
+
+                <otherwise>
+                    t.add_time = #{add_time}
+                </otherwise>
+            </choose>
+        </if>
+
+        <if test=" update_time != null and update_time != ''">and
+            <choose>
+                <when  test=" update_time.toString().indexOf(',') !=-1">
+                    <foreach collection="update_time.split(',')" item="item" index="index" open="" separator="" close="">
+                        <if test="index == 0 ">
+                            t.update_time <![CDATA[>=]]> #{item} and
+                        </if>
+                        <if test="index == 1 ">
+                            t.update_time <![CDATA[<=]]> #{item}
+                        </if>
+                    </foreach>
+                </when>
+
+                <otherwise>
+                    t.update_time = #{update_time}
+                </otherwise>
+            </choose>
+        </if>
+
+        <if test=" is_delete != null and is_delete != ''">and t.is_delete
+            = #{is_delete}</if>
+
+        <if test=" resources_id != null and resources_id != ''">and
+            <choose>
+                <when  test=" resources_id.toString().indexOf(',') !=-1">
+                    t.resources_id  in
+                    <foreach collection="resources_id.split(',')" item="item" index="index" open="(" separator="," close=")">
+                        #{item}
+                    </foreach>
+                </when>
+                <when  test=" resources_id.toString().indexOf('!') !=-1">
+                    <foreach collection="resources_id.split('!')" item="item" index="index" open="" separator="" close="">
+                        <if test=" item != null and item != ''"> t.resources_id <![CDATA[<>]]> #{item} </if>
+                    </foreach>
+                </when>
+                <otherwise>
+                    t.resources_id = #{resources_id}
+                </otherwise>
+            </choose>
+        </if>
+
+
+    </select>
+
+    <!-- 列表(全部) -->
+    <select id="listAll" parameterType="pd" resultType="java.util.Map">
+        select
+        t.*
+        from
+        <include refid="tableName"></include>
+        t
+        where 1 =1
+        <if test=" id != null and id != ''">and
+            <choose>
+                <when  test=" id.toString().indexOf(',') !=-1">
+                    t.id  in
+                    <foreach collection="id.split(',')" item="item" index="index" open="(" separator="," close=")">
+                        #{item}
+                    </foreach>
+                </when>
+                <when  test=" id.toString().indexOf('!') !=-1">
+                    <foreach collection="id.split('!')" item="item" index="index" open="" separator="" close="">
+                        <if test=" item != null and item != ''"> t.id <![CDATA[<>]]> #{item} </if>
+                    </foreach>
+                </when>
+                <otherwise>
+                    t.id = #{id}
+                </otherwise>
+            </choose>
+        </if>
+
+
+        <if test=" name != null and name != ''">and t.name
+            = #{name}</if>
+
+        <if test=" type != null and type != ''">and
+            <choose>
+                <when  test=" type.toString().indexOf(',') !=-1">
+                    t.type  in
+                    <foreach collection="type.split(',')" item="item" index="index" open="(" separator="," close=")">
+                        #{item}
+                    </foreach>
+                </when>
+                <when  test=" type.toString().indexOf('!') !=-1">
+                    <foreach collection="type.split('!')" item="item" index="index" open="" separator="" close="">
+                        <if test=" item != null and item != ''"> t.type <![CDATA[<>]]> #{item} </if>
+                    </foreach>
+                </when>
+                <otherwise>
+                    t.type = #{type}
+                </otherwise>
+            </choose>
+        </if>
+
+
+        <if test=" value != null and value != ''">and t.value
+            = #{value}</if>
+
+        <if test=" add_time != null and add_time != ''">and
+            <choose>
+                <when  test=" add_time.toString().indexOf(',') !=-1">
+                    <foreach collection="add_time.split(',')" item="item" index="index" open="" separator="" close="">
+                        <if test="index == 0 ">
+                            t.add_time <![CDATA[>=]]> #{item} and
+                        </if>
+                        <if test="index == 1 ">
+                            t.add_time <![CDATA[<=]]> #{item}
+                        </if>
+                    </foreach>
+                </when>
+
+                <otherwise>
+                    t.add_time = #{add_time}
+                </otherwise>
+            </choose>
+        </if>
+
+        <if test=" update_time != null and update_time != ''">and
+            <choose>
+                <when  test=" update_time.toString().indexOf(',') !=-1">
+                    <foreach collection="update_time.split(',')" item="item" index="index" open="" separator="" close="">
+                        <if test="index == 0 ">
+                            t.update_time <![CDATA[>=]]> #{item} and
+                        </if>
+                        <if test="index == 1 ">
+                            t.update_time <![CDATA[<=]]> #{item}
+                        </if>
+                    </foreach>
+                </when>
+
+                <otherwise>
+                    t.update_time = #{update_time}
+                </otherwise>
+            </choose>
+        </if>
+
+        <if test=" is_delete != null and is_delete != ''">and t.is_delete
+            = #{is_delete}</if>
+
+        <if test=" resources_id != null and resources_id != ''">and
+            <choose>
+                <when  test=" resources_id.toString().indexOf(',') !=-1">
+                    t.resources_id  in
+                    <foreach collection="resources_id.split(',')" item="item" index="index" open="(" separator="," close=")">
+                        #{item}
+                    </foreach>
+                </when>
+                <when  test=" resources_id.toString().indexOf('!') !=-1">
+                    <foreach collection="resources_id.split('!')" item="item" index="index" open="" separator="" close="">
+                        <if test=" item != null and item != ''"> t.resources_id <![CDATA[<>]]> #{item} </if>
+                    </foreach>
+                </when>
+                <otherwise>
+                    t.resources_id = #{resources_id}
+                </otherwise>
+            </choose>
+        </if>
+
+
+        <choose>
+            <when test="orderField !=null and orderField !=''">
+                order by t.${orderField}  ${orderType}
+            </when>
+            <otherwise>
+                order by t.add_time DESC
+            </otherwise>
+        </choose>
+    </select>
+
+    <!-- 列表(分页) 可以模糊搜索-->
+    <select id="listWithLike" parameterType="pd" resultType="java.util.Map">
+        select
+        t.*
+        from
+        <include refid="tableName"></include>
+        t
+        where   concat(1
+        <if test=" id != null and id != ''">
+            ,id
+        </if>
+        <if test=" name != null and name != ''">
+            ,name
+        </if>
+        <if test=" type != null and type != ''">
+            ,type
+        </if>
+        <if test=" value != null and value != ''">
+            ,value
+        </if>
+        <if test=" add_time != null and add_time != ''">
+            ,add_time
+        </if>
+        <if test=" update_time != null and update_time != ''">
+            ,update_time
+        </if>
+        <if test=" is_delete != null and is_delete != ''">
+            ,is_delete
+        </if>
+        <if test=" resources_id != null and resources_id != ''">
+            ,resources_id
+        </if>
+        ) like '%${likeWord}%'
+        <choose>
+            <when test="orderField !=null and orderField !='' ">
+                order by t.${orderField}  ${orderType}
+            </when>
+            <otherwise>
+                order by t.add_time DESC
+            </otherwise>
+        </choose>
+        limit #{offset}, #{pageSize}
+    </select>
+
+    <!-- 列表(分页) -->
+    <select id="listCountWithLike" parameterType="pd" resultType="java.lang.Integer">
+        select
+        count(*) as totalCount
+        from
+        <include refid="tableName"></include>
+        t
+        where   concat(1
+        <if test=" id != null and id != ''">
+            ,id
+        </if>
+        <if test=" name != null and name != ''">
+            ,name
+        </if>
+        <if test=" type != null and type != ''">
+            ,type
+        </if>
+        <if test=" value != null and value != ''">
+            ,value
+        </if>
+        <if test=" add_time != null and add_time != ''">
+            ,add_time
+        </if>
+        <if test=" update_time != null and update_time != ''">
+            ,update_time
+        </if>
+        <if test=" is_delete != null and is_delete != ''">
+            ,is_delete
+        </if>
+        <if test=" resources_id != null and resources_id != ''">
+            ,resources_id
+        </if>
+        ) like '%${likeWord}%'
+    </select>
+
+    <!-- 列表(全部) -->
+    <select id="listAllWithLike" parameterType="pd" resultType="java.util.Map">
+        select
+        t.*
+        from
+        <include refid="tableName"></include>
+        t
+        where is_delete=0 and  concat(1
+        <if test=" id != null and id != ''">
+            ,id
+        </if>
+        <if test=" name != null and name != ''">
+            ,name
+        </if>
+        <if test=" type != null and type != ''">
+            ,type
+        </if>
+        <if test=" value != null and value != ''">
+            ,value
+        </if>
+        <if test=" add_time != null and add_time != ''">
+            ,add_time
+        </if>
+        <if test=" update_time != null and update_time != ''">
+            ,update_time
+        </if>
+        <if test=" is_delete != null and is_delete != ''">
+            ,is_delete
+        </if>
+        <if test=" resources_id != null and resources_id != ''">
+            ,resources_id
+        </if>
+        ) like '%${likeWord}%'
+        <choose>
+            <when test="orderField !=null and orderField !=''">
+                order by t.${orderField}  ${orderType}
+            </when>
+            <otherwise>
+                order by t.add_time DESC
+            </otherwise>
+        </choose>
+    </select>
+</mapper>

@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+  
+<mapper namespace="com.mapper.dao.CommDao">
+
+	<select id="count_ds2" parameterType="java.lang.String" resultType="java.lang.Integer">
+	 ${_parameter}
+	</select>
+	
+	<select id="exec_ds1" parameterType="java.lang.String" resultType="java.util.Map">
+	 ${_parameter}
+	</select>
+	<select id="exec_ds2" parameterType="java.lang.String" resultType="java.util.Map">
+	 ${_parameter}
+	</select>
+	
+	<select id="liMap1_ds1" parameterType="java.lang.String" resultType="java.util.Map">
+	 ${_parameter}
+	</select>
+	<select id="liMap1_ds2" parameterType="java.lang.String" resultType="java.util.Map">
+	 ${_parameter}
+	</select>
+	
+
+	<select id="liMap2_ds1" parameterType="java.lang.String" resultType="java.util.Map">
+	 ${_parameter}
+	</select>
+	<select id="liMap2_ds2" parameterType="java.lang.String" resultType="java.util.Map">
+	 ${_parameter}
+	</select>
+	
+	<select id="li_ds1" parameterType="java.lang.String" resultType="java.lang.String">
+	 ${_parameter}
+	</select>
+	<select id="li_ds2" parameterType="java.lang.String" resultType="java.lang.String">
+	 ${_parameter}
+	</select>
+
+	<select id="inBatch_ds1" parameterType="java.lang.String" resultType="java.util.Map">
+	INSERT ALL ${_parameter}  SELECT * FROM DUAL
+	</select>
+	<select id="inBatch_ds2" parameterType="java.lang.String" resultType="java.util.Map">
+	INSERT ALL ${_parameter}  SELECT * FROM DUAL
+	</select>
+	
+	<insert id="in_ds2" parameterType="java.util.List"  useGeneratedKeys="false">
+		BEGIN 
+	  	<foreach collection ="list" item="item" index= "index" separator ="">
+ 			${item}
+        </foreach >
+	 	COMMIT;END;  
+	</insert>
+	
+	<select id="exist_ds1" parameterType="java.lang.String" resultType="java.lang.Boolean">
+	SELECT COUNT(1) FROM ${_parameter} 
+	</select>
+	<select id="exist_ds2" parameterType="java.lang.String" resultType="java.lang.Boolean">
+	SELECT COUNT(1) FROM ${_parameter} 
+	</select>
+	
+	
+</mapper>
+
+
+
+
+
+
